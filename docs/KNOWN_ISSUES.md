@@ -2,7 +2,7 @@
 
 ## CWN-KI-001 — Hosted Desktop WebKit Scrapbook Navigation Stability
 
-**Status:** Investigating — Recurrent Hosted WebKit Failure
+**Status:** Resolved — Synchronization Corrected; Hosted Timeout Not Reproduced
 
 ### Historical actionability failure
 
@@ -24,7 +24,7 @@
   - New diagnostic evidence identifies a production defect.
   - The failure affects other application functionality.
   - Repeated hosted failures materially undermine regression reliability.
-- **Historical risk classification:** Non-blocking for continued feature development, subject to product-owner acceptance. The recurrent failure is being investigated and DP-03.3 certification remains pending.
+- **Historical risk classification:** Non-blocking for continued feature development, subject to product-owner acceptance.
 
 ### Post-checkpoint hosted recurrence — December 11, 2026
 
@@ -37,4 +37,6 @@ Workflow [48857023313](https://github.com/StorlaT/CitiesWithoutNumbers/actions/r
 - **Historical comparison:** Scrapbook production, CSS and functional test files did not change between commits `21f0bf0` and `05867890`. Since the earlier `ddfac86` remediation, the memory inventory increased from seven to ten, adding a turn to each affected scenario. The lifecycle remediation was not removed; the relationship between the historical and recurrent failures remains unknown.
 - **DP-03.3-CERT-R3 correction:** The current book is marked `turning` synchronously before decoding. Operation identity and book identity guard later work; cleanup is tied to the captured book and cancellation still invalidates the operation. Existing decode rejections remain non-fatal through `Promise.allSettled`; animation errors retain the existing logged recovery behavior.
 - **R3 local verification:** The unchanged Desktop WebKit Scrapbook scenarios and new lifecycle cases passed locally, including the two affected tests. Controlled cases cover pending decoding, active animation, cancellation, closure, replacement, stale completion, errors and reduced motion. This corrects the confirmed state race but does not establish the cause or resolution of the hosted timeout.
-- **Disposition:** Remains open. A standard hosted regression against an authorized corrected checkpoint is pending; investigate any repeated hosted timeout independently using retained diagnostics.
+- **Hosted verification:** Standard regression workflow [49005085025](https://github.com/StorlaT/CitiesWithoutNumbers/actions/runs/49005085025) passed on checkpoint `3ef031f42817bc38d0ece41f961e96cb98ca198e`. Both affected Desktop WebKit tests passed; the functional suite had zero failures.
+- **Disposition:** The confirmed state synchronization defect is corrected, and the recurrent hosted failure did not recur in the single post-correction hosted run. The historical hosted timeout's cause and relationship to the state defect remain undetermined; this result does not prove that the state defect caused the previous timeout.
+- **Risk classification:** Closed for the confirmed synchronization defect after successful hosted verification and product-owner native Safari acceptance. Preserve historical evidence and reopen if any criterion above is met.

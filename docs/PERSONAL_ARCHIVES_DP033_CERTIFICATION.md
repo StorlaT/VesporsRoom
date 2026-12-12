@@ -1,6 +1,6 @@
 # DP-03.3 Certification Reconciliation
 
-**Disposition: NOT CERTIFIED — hosted functional regression failed after the repository checkpoint.** Product-owner visual and physical-device acceptance is recorded. Post-checkpoint findings below are not included in the already-pushed checkpoint commit.
+**Disposition: CERTIFIED — DP-03.3 synchronization remediation and hosted regression passed.** Product-owner visual and physical-device acceptance is recorded. The R3 checkpoint is committed and pushed; post-push hosted evidence is reconciled below.
 
 ## Post-checkpoint hosted outcome
 
@@ -9,7 +9,17 @@
 - Both failures were Desktop WebKit `REQ-SCRAPBOOK-102` and `REQ-SCRAPBOOK-103`. Each exceeded the overall 30-second test timeout while asserting zero `.scrapbook__turn-layer` elements: expected 0, last observed 1. The previous failure involved corner actionability; the relationship remains undetermined.
 - The run preserved `functional-playwright-artifacts` (ID 16562037511), including two traces and error contexts, and `test-and-visual-artifacts` (ID 16561932886). No automatic hosted rerun was initiated.
 - [Pages deployment run 48857023355](https://github.com/StorlaT/CitiesWithoutNumbers/actions/runs/48857023355) passed for the checkpoint. Live `index.html`, `js/datapad-app.js` and `data/characters.json` returned HTTP 200 and matched the committed bytes; the directory was empty. Checked fixture, review server and gallery URLs returned HTTP 404.
-- CWN-KI-001 is reopened as **Investigating — Recurrent Hosted WebKit Failure**. DP-03.4 readiness is not established by this failed workflow.
+- CWN-KI-001 was reopened following this failure and is now **Resolved — Synchronization Corrected; Hosted Timeout Not Reproduced** after the R3 correction and successful hosted regression. The original hosted timeout's cause remains undetermined.
+
+## R3 repository checkpoint and hosted outcome
+
+- Commit `3ef031f42817bc38d0ece41f961e96cb98ca198e` (`fix(scrapbook): synchronize page-turn state and lifecycle cleanup`) is on `main` and aligned with `origin/main`.
+- The 94-file source manifest and aggregate fingerprint `aa1e54d0ed1c03f40af773bf37af67107d74f51d5d606471d30d4c191dfe3d6a` were verified against Git-clean file contents before commit. The manifest is `PERSONAL_ARCHIVES_DP033_R3_SOURCE_MANIFEST.txt`.
+- Standard hosted regression [49005085025](https://github.com/StorlaT/CitiesWithoutNumbers/actions/runs/49005085025) passed against this exact SHA. Unit: 115 passed, zero failed/cancelled/skipped. Functional: 319 passed, 167 skipped, zero failed. Integration: 6 passed. Accessibility: 24 passed, 6 skipped. Visual: 20 passed, 88 skipped.
+- Hosted functional per-project totals (passed / skipped / failed): Desktop Chromium 81/0/0; Microsoft Edge 65/16/0; Desktop Firefox 65/16/0; Desktop WebKit 65/16/0; Mobile Chromium 22/59/0; Mobile WebKit 21/60/0. REQ-SCRAPBOOK-102 and REQ-SCRAPBOOK-103 passed on Desktop WebKit in 25.0s and 26.2s. All seven R3 lifecycle tests passed in all six projects.
+- The dedicated `functional-playwright-artifacts` upload succeeded (artifact ID `16629982711`, 431,616 bytes) immediately after functional tests. The combined `test-and-visual-artifacts` upload succeeded (ID `16630417085`, 82,472,527 bytes). Both are retained until 2027-03-12.
+- Pages deployment [49005085153](https://github.com/StorlaT/CitiesWithoutNumbers/actions/runs/49005085153) passed for the same commit. The live project URL and `data/characters.json` returned HTTP 200; the deployed character array is empty. Checked fixture, review-tool and visual-candidate URLs returned HTTP 404.
+- The earlier actionability failure and checkpoint temporary-layer timeout remain preserved. Although the corrected state defect is confirmed fixed and hosted failures did not recur in this run, their historical causal relationship remains undetermined.
 
 ## Hosted WebKit lifecycle investigation
 
@@ -24,14 +34,14 @@
 - The existing `Promise.allSettled` decode behavior remains: rejected image decodes settle and the turn proceeds. Animation rejection is logged and restores the current spread. Approved animation duration, easing, geometry and presentation are unchanged.
 - `DP-033-R3-001` through `DP-033-R3-007` exercise real DOM state using controlled decode and animation promises: synchronous assignment before decoding; pending and active states; navigation and cleanup; cancellation, resize, closure and replacement; stale completions; decode and animation rejection; and reduced motion. The existing REQ-SCRAPBOOK-102 and REQ-SCRAPBOOK-103 assertions and configuration remain unchanged.
 - Local Windows verification on Node 24.14.1, npm 11.11.0, Playwright 1.65.2 and Desktop WebKit 27.2: all 13 Desktop WebKit Scrapbook and lifecycle tests passed, including REQ-SCRAPBOOK-102 and REQ-SCRAPBOOK-103. The six-project targeted lifecycle, mobile navigation and viewer accessibility run passed 52 with 2 existing desktop-only accessibility skips. The complete unit suite passed 115 with no failures, cancellations or skips, exit code 0. Targeted results overlap and must not be added together.
-- The confirmed synchronization defect is corrected locally; it is not established as the cause of the historical hosted timeout. The standard hosted workflow has not been run against the correction. CWN-KI-001 remains open and final certification remains pending. Commit and push require product-owner authorization.
+- The confirmed synchronization defect is corrected and the standard hosted workflow passed on the pushed checkpoint. The earlier hosted timeout remains historically unexplained and is not proven to have been caused by this defect.
 
 | ID | R3 acceptance criterion | Local result |
 |---|---|---|
 | DP-033-R3-AC-01 | Accepted turn is `turning` before and during pending decode and active animation | PASS |
 | DP-033-R3-AC-02 | Completion, cancellation, replacement and failure preserve DOM state, cleanup and operation ownership | PASS in focused controlled lifecycle tests |
 | DP-033-R3-AC-03 | Reduced motion and existing Desktop WebKit navigation, cleanup and dismissal remain covered | PASS locally |
-| DP-033-R3-AC-04 | Corrected checkpoint passes standard hosted regression | PENDING authorization and hosted execution |
+| DP-033-R3-AC-04 | Corrected checkpoint passes standard hosted regression | PASS: run 49005085025 |
 
 ## Scope and baseline
 
@@ -40,7 +50,7 @@ The Character Directory consumes the validated character index, filters and orde
 - Historical R1 baseline branch: `main`; baseline commit: `6dcee7174ba44d058d0fc9094b07f16d61d68ccc`. The subsequent checkpoint is recorded above.
 - Historical R1 manifest: `ci-artifacts/dp033-r1-final-source-manifest.txt`. All listed file hashes matched before the authorized remediation. The aggregate SHA-256, calculated over the listed lines joined with LF and no final newline, is `a82ccd2a6d9684e16a4f7cc3010b60bd7e8a78b4439d6927892206e7e0ff65e5`. It is a selective manifest.
 - Checkpoint manifest: `PERSONAL_ARCHIVES_DP033_FINAL_SOURCE_MANIFEST.txt`, covering 93 application, artwork, data, schema, test, fixture, runtime configuration and workflow files. SHA-256 values are calculated from staged Git blob bytes, making them independent of checkout line-ending conversion. Its aggregate uses the same LF/no-final-newline convention: `2d67050aa8b3058682566bb51f8a13b005ac46ee0be84702a2c97cd65d2e3eb7`. Documentation, local evidence and review tooling are outside its scope.
-- R3 working-tree fingerprint: `aa1e54d0ed1c03f40af773bf37af67107d74f51d5d606471d30d4c191dfe3d6a`. The 94-file inventory is recorded in `PERSONAL_ARCHIVES_DP033_R3_SOURCE_MANIFEST.txt`: the checkpoint manifest's 93 paths plus `tests/functional/scrapbook-lifecycle.spec.js`. For each path, SHA-256 is calculated from Git-clean bytes verified against `git hash-object`; sorted lines of `<SHA-256><two spaces><path>` are joined with LF and no final newline before aggregate SHA-256. Only `js/scrapbook.js` and the new lifecycle test differ from the checkpoint inventory. This fingerprint describes the pre-checkpoint working tree.
+- R3 source fingerprint: `aa1e54d0ed1c03f40af773bf37af67107d74f51d5d606471d30d4c191dfe3d6a`. The 94-file inventory is recorded in `PERSONAL_ARCHIVES_DP033_R3_SOURCE_MANIFEST.txt`: the checkpoint manifest's 93 paths plus `tests/functional/scrapbook-lifecycle.spec.js`. For each path, SHA-256 is calculated from Git-clean bytes verified against `git hash-object`; sorted lines of `<SHA-256><two spaces><path>` are joined with LF and no final newline before aggregate SHA-256. Only `js/scrapbook.js` and the lifecycle test differ from the previous checkpoint inventory. The fingerprint was verified for the committed source.
   - `js/scrapbook.js`: `7cdf192155bd2c88be3d3e4d7a54b2ffba309409828708d506b3ebc013ca491d`.
   - `tests/functional/scrapbook-lifecycle.spec.js`: `a8ccbacc481144e345e870aec3238f91402411615894b329b9240a7aa80c632b`.
 - The checkpoint fingerprint changed from the historical R1 fingerprint because the product owner authorized a keyboard focus correction, related test coverage and an allowlisted Pages workflow. The checkpoint manifest also has broader coverage and hashes Git blobs rather than Windows working-tree bytes. The earlier fingerprint is preserved.
@@ -83,33 +93,33 @@ Before correction, selecting a focused directory row replaced the directory and 
 
 ## Known issue
 
-CWN-KI-001 is **Investigating — Recurrent Hosted WebKit Failure**. The previous non-reproducible classification, historical hosted failure, eight local successful executions, subsequent hosted success, native Safari approval, undetermined original cause and reopening criteria remain recorded in `KNOWN_ISSUES.md`.
+CWN-KI-001 is **Resolved — Synchronization Corrected; Hosted Timeout Not Reproduced**. Historical failures, native Safari acceptance, the unresolved historical cause and reopening criteria remain recorded in `KNOWN_ISSUES.md`.
 
 ## Certification criteria
 
 | ID | Criterion | Status |
 |---|---|---|
 | DP-033-CERT-AC-01 | Previous baseline verified | PASS |
-| DP-033-CERT-AC-02 | Final implementation fingerprint verified | PASS for R3 working-tree scope; checkpoint authorization pending |
+| DP-033-CERT-AC-02 | Final implementation fingerprint verified | PASS: 94-file R3 manifest |
 | DP-033-CERT-AC-03 | Existing regression evidence reconciled | PASS, historical and post-fix results distinguished |
 | DP-033-CERT-AC-04 | Complete unit regression | PASS |
-| DP-033-CERT-AC-05 | Browser regression | FAIL: hosted functional suite reported two failures |
-| DP-033-CERT-AC-06 | Integration regression | PASS: historical and hosted runs |
-| DP-033-CERT-AC-07 | Accessibility regression | PASS with automated-coverage limitations |
-| DP-033-CERT-AC-08 | Visual regression | PASS for configured visual suite and product-owner review; no pixel-comparison baseline |
+| DP-033-CERT-AC-05 | Browser regression | PASS: hosted functional 319 passed, 167 configured skips, zero failures |
+| DP-033-CERT-AC-06 | Integration regression | PASS: hosted 6 passed |
+| DP-033-CERT-AC-07 | Accessibility regression | PASS: hosted 24 passed, 6 configured skips; automated-coverage limitations remain |
+| DP-033-CERT-AC-08 | Visual regression | PASS: hosted 20 passed, 88 configured skips and product-owner review; no pixel-comparison baseline |
 | DP-033-CERT-AC-09 | Desktop acceptance | PASS |
 | DP-033-CERT-AC-10 | Mobile acceptance | PASS |
 | DP-033-CERT-AC-11 | Physical-device acceptance | PASS |
 | DP-033-CERT-AC-12 | Nine visual requirements accepted | PASS |
 | DP-033-CERT-AC-13 | Production artwork deferral | PASS |
-| DP-033-CERT-AC-14 | Protected functionality | Local targeted checks PASS; corrected checkpoint hosted regression pending |
+| DP-033-CERT-AC-14 | Protected functionality | PASS: hosted regression and original Scrapbook tests passed; historical timeout causality remains undetermined |
 | DP-033-CERT-AC-15 | Production directory empty | PASS locally and on Pages |
 | DP-033-CERT-AC-16 | Synthetic fixtures excluded from production | PASS for checked deployed paths |
-| DP-033-CERT-AC-17 | CWN-KI-001 disposition | Reopened for investigation; historical disposition and acceptance preserved |
-| DP-033-CERT-AC-18 | Certification documentation | Updated locally after the pushed checkpoint; not committed |
+| DP-033-CERT-AC-17 | CWN-KI-001 disposition | Resolved for corrected synchronization; historical cause and reopening criteria preserved |
+| DP-033-CERT-AC-18 | Certification documentation | PASS: final hosted outcome reconciled |
 | DP-033-CERT-AC-19 | Staging reviewed | PASS |
-| DP-033-CERT-AC-20 | Checkpoint committed | Historical checkpoint PASS; R3 awaiting authorization |
-| DP-033-CERT-AC-21 | Checkpoint pushed | Historical checkpoint PASS; R3 awaiting authorization |
-| DP-033-CERT-AC-22 | Hosted regression | Historical checkpoint FAIL; R3 pending |
+| DP-033-CERT-AC-20 | Checkpoint committed | PASS: `3ef031f42817bc38d0ece41f961e96cb98ca198e` |
+| DP-033-CERT-AC-21 | Checkpoint pushed | PASS: `origin/main` aligned |
+| DP-033-CERT-AC-22 | Hosted regression | PASS: run 49005085025 |
 | DP-033-CERT-AC-23 | Pages deployment | PASS |
-| DP-033-CERT-AC-24 | DP-03.4 readiness | BLOCKED pending disposition of hosted failure |
+| DP-033-CERT-AC-24 | DP-03.4 readiness | Not in scope; no authorization to begin |

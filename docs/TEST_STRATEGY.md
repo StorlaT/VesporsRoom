@@ -246,7 +246,7 @@ Feature: Static project foundation
 - The dedicated functional artifact step uses `if: always()` so traces, error-context files and failure diagnostics survive functional-suite failure.
 - The existing combined visual/test artifact upload remains unchanged.
 - This is diagnostic artifact collection only; Playwright browser projects, worker count, retries, assertions, exclusions and timeouts remain unchanged.
-- CWN-KI-001 was previously resolved as non-reproducible after successful product-owner native Safari manual verification; it is now reopened for the recurrent hosted failure. Historical evidence and reopening criteria remain preserved.
+- CWN-KI-001 records the confirmed page-turn state synchronization defect as corrected after successful native Safari acceptance and the post-correction hosted regression. The earlier hosted timeout's cause remains undetermined; historical evidence and reopening criteria remain preserved.
 
 ## DP-03.3 Character Directory coverage
 - Unit coverage verifies published filtering, configured ordering, all-unpublished empty state, selection intent and reset behavior.
