@@ -25,7 +25,7 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 
 ## VR-01 project identity migration
 - VR-01A prepared the approved administrative migration from the former CitiesWithoutNumbers project identity to **Vespor's Room**.
-- VR-01B implements the approved repository, package, website and documentation identity updates, genuine `/VesporsRoom/` regression coverage and migration certification; local engineering verification is complete, with hosted regression, deployment and final product-owner acceptance pending.
+- VR-01B implements the approved repository, package, website and documentation identity updates, genuine `/VesporsRoom/` regression coverage and migration certification; local and hosted regression and Pages deployment are complete, with final product-owner acceptance pending.
 - VR-01 is an administrative migration only; it does not change application behavior, artwork, campaign data or established phase and requirement identifiers.
 - DP-03.4 remains the next planned feature-development phase and requires separate authorization.
 
