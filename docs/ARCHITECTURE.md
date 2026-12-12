@@ -1,5 +1,12 @@
 # Architecture
 
+## Project identity
+- Official project name: **Vespor's Room**.
+- Developer attribution: **Hollowquill Studios**.
+- The project is hosted at `https://github.com/StorlaT/VesporsRoom` and `https://storlat.github.io/VesporsRoom/`.
+- The website is an independent campaign companion for the *Cities Without Number* tabletop roleplaying system; it does not imply publisher ownership or endorsement.
+- Existing requirement, acceptance, defect, test and development-phase identifiers are historical contracts and remain unchanged.
+
 ## Application architecture
 This is a static, data-oriented website served directly by GitHub Pages. The browser loads HTML, CSS, JavaScript modules, campaign JSON, and public assets. No server-side application or database is used.
 
@@ -19,10 +26,10 @@ This is a static, data-oriented website served directly by GitHub Pages. The bro
 Campaign collections are separate JSON files. Initial structures use explicit collection objects and must remain empty until confirmed campaign content is available. Future modules should fetch files relative to the document and handle loading and validation failures gracefully.
 
 ## Assets
-Assets are grouped by purpose. Original artwork remains untouched. Relative URLs allow the repository to work beneath a GitHub Pages project path.
+Assets are grouped by purpose. Original artwork remains untouched. Relative URLs allow the repository to work beneath any GitHub Pages project path, including `/VesporsRoom/`, without repository-name-specific asset paths.
 
 ## GitHub Pages constraints
-- Use relative or base-aware paths, not absolute repository paths.
+- Use relative or base-aware paths, not absolute repository paths. The current project path is `/VesporsRoom/`.
 - The application has no compilation step. The Pages workflow packages an allowlist of `index.html`, `assets/`, `css/`, `data/` and `js/` for deployment without Jekyll processing.
 - Tests, fixtures, documentation and development review tools are excluded from the Pages artifact, but repository content itself must still be treated as potentially public.
 - ES modules require normal static MIME handling and HTTP serving; `file://` serving is not supported for module loading.

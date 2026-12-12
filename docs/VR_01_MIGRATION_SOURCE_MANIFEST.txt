@@ -1,0 +1,14 @@
+# VR-01B migration source manifest
+# Baseline: d2ea258452c5a39b2b3fd9008b08812f2369c562
+# Scope: identity, package metadata, project documentation, and nested-path test/config changes.
+# Hashes are SHA-256 over UTF-8 file contents with CRLF normalized to LF.
+# The certification record and this manifest are excluded to avoid a self-referential fingerprint.
+d62eeb3e44e26eaf7f5959614f33fe98413ff3b2b85f1880b3537c68b837f0ba  README.md
+f08e907fd06bcb33a635808d44e2528d35b80c8b484953172d58bf99fe8d3877  docs/ARCHITECTURE.md
+fb9daaaa0b43f26fe5013f9863393d9b61eb57454192ddd024f67972e3c1d0a6  docs/ROADMAP.md
+ae716570d6575b9b3e67fa44751b9d9845a70c5c89a9b1cbe26ae701748a5d09  docs/TEST_STRATEGY.md
+e7ac8d55df16bce16e89f65eb85369ecb6b1654279fc5eb5ead537d421b852aa  index.html
+cf32de6d9a29bb02dd24b9fd4ac6f10d02e35096ef3b21b9b9ea92d5a4fa9545  package-lock.json
+7f84a909c4fff89a23d3bf366d274e79ec2b6bae979fc6a2130b931c58b36469  package.json
+8e81d9ecaa62b0a931aedbae4272b05d1c7f4b5246a933650323c1a9d2dcd853  playwright.config.js
+126bca7c50b2e18f219d98707ace410f00ee647fc7d35defaae0df0f3729303c  tests/integration/subpath.spec.js

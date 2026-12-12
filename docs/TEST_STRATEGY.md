@@ -30,7 +30,9 @@ Future interaction testing will cover tap, no-hover behavior, and accidental-tou
 - Test missing JSON or assets using graceful fallback behavior in later implementations.
 
 ## GitHub Pages compatibility
-Serve at a project-style `/CitiesWithoutNumbers/` path and verify assets and modules.
+Serve at the current project path `/VesporsRoom/` and verify assets and modules.
+
+The integration suite serves the repository parent directory and opens the actual application at `/VesporsRoom/`, matching the production project-path layout. It verifies document, stylesheets, ES modules, apartment artwork, hotspot JSON, enabled navigation, Scrapbook assets and interactions, Datapad access, Personal Archives, and the empty production Character Directory. Same-origin application requests must remain beneath `/VesporsRoom/`; the added server is test-only and does not change production paths or the Pages allowlist.
 
 ## Performance and regression
 Check image payload, module count, and layout stability. Re-run prior acceptance checks after later feature changes.

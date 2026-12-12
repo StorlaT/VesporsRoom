@@ -1,8 +1,11 @@
-# Cities Without Numbers — Vespor's Room
+# Vespor's Room
 
-An immersive, accessible campaign-documentation website for Vespor's apartment in a *Cities Without Number* tabletop roleplaying campaign. The room artwork is intended to become the primary point-and-click navigation interface.
+An interactive cyberpunk campaign companion presented through Vespor's personal apartment. Explore their memories, personal archives, companions and adventures in a Cities Without Number campaign.
 
-Vespor uses they/them pronouns. This repository contains public campaign documentation only; no private or sensitive information should be committed.
+Vespor uses they/them pronouns. Developed by **Hollowquill Studios**, Vespor's Room is an independent campaign companion and is not affiliated with or endorsed by the publisher of *Cities Without Number*. This repository contains public campaign documentation only; no private or sensitive information should be committed.
+
+- **Repository:** <https://github.com/StorlaT/VesporsRoom>
+- **Website:** <https://storlat.github.io/VesporsRoom/>
 
 ## Technology
 
@@ -43,7 +46,7 @@ Open `http://localhost:8000/`. ES modules should not be expected to work reliabl
 
 ## GitHub Pages
 
-The project is intended for GitHub Pages project-level hosting at a repository path such as `/CitiesWithoutNumbers/`. Links and asset references are relative. The Pages workflow packages only `index.html`, `assets/`, `css/`, `data/` and `js/` without Jekyll processing. Tests, fixtures and review tooling are not included in that deployment artifact.
+The project is hosted on GitHub Pages at <https://storlat.github.io/VesporsRoom/> under `/VesporsRoom/`. Links and asset references are relative and remain repository-name independent. The Pages workflow packages only `index.html`, `assets/`, `css/`, `data/` and `js/` without Jekyll processing. Tests, fixtures and review tooling are not included in that deployment artifact.
 
 Do not assume absolute filesystem or repository URLs. The owner must explicitly approve any deployment, commit, or push.
 
