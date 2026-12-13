@@ -8,16 +8,40 @@ import {
 } from '../../js/personal-archives.js';
 import { transitionDatapadState } from '../../js/datapad-app.js';
 
+function minimalPersonalFile(id, displayName) {
+  return {
+    schemaVersion: 1,
+    id,
+    displayName,
+    artwork: {},
+    identity: {
+      name: { status: 'available', value: displayName },
+      pronouns: { status: 'missing' },
+      occupation: { status: 'missing' },
+      profileSummary: { status: 'missing' }
+    },
+    sections: { 'personal-dossier': { enabled: true } },
+    sectionContent: { 'personal-dossier': {} }
+  };
+}
+
 test('DP-032-001 initial controller state is directory idle', () => {
   const controller = new PersonalArchivesController();
   assert.deepEqual(controller.getState(), {
     destination: 'personal-archives',
     archiveLocation: 'directory',
+    navigationHistory: [],
     selectedCharacterId: null,
     selectedSectionId: null,
     loadingState: PERSONAL_ARCHIVES_LOADING_STATE.idle,
+    directoryLoadingState: PERSONAL_ARCHIVES_LOADING_STATE.idle,
     directory: null,
-    error: null
+    error: null,
+    fileLoadingState: PERSONAL_ARCHIVES_LOADING_STATE.idle,
+    fileError: null,
+    personalFile: null,
+    directoryScrollTop: 0,
+    directoryFocusCharacterId: null
   });
 });
 
@@ -176,8 +200,14 @@ test('DP-032-012 reset returns to standby transition contract', () => {
     assert.equal(controller.getState().loadingState, PERSONAL_ARCHIVES_LOADING_STATE.empty);
   });
 
-  test('DP-033-003 character selection stores a deterministic published identifier', () => {
-    const controller = new PersonalArchivesController();
+  test('DP-034-001 published character selection retrieves and validates its individual record', async () => {
+    const requestedFiles = [];
+    const controller = new PersonalArchivesController({
+      fetchPersonalFile: async (path) => {
+        requestedFiles.push(path);
+        return minimalPersonalFile('ember-test', 'Ember Test');
+      }
+    });
     controller.directory = {
       schemaVersion: 1,
       characters: [
@@ -185,13 +215,20 @@ test('DP-032-012 reset returns to standby transition contract', () => {
       ]
     };
 
-    assert.equal(controller.selectCharacter('ember-test'), true);
+    assert.equal(await controller.selectCharacter('ember-test'), true);
     assert.equal(controller.getState().selectedCharacterId, 'ember-test');
-    assert.equal(controller.selectCharacter('missing'), false);
+    assert.equal(controller.getState().selectedSectionId, 'personal-dossier');
+    assert.equal(controller.getState().fileLoadingState, PERSONAL_ARCHIVES_LOADING_STATE.ready);
+    assert.deepEqual(requestedFiles, ['data/characters/ember-test.json']);
+    assert.equal(await controller.selectCharacter('missing'), false);
   });
 
-  test('DP-033-004 unpublished character selection is rejected', () => {
-    const controller = new PersonalArchivesController();
+  test('DP-033-004 unpublished character selection is rejected', async () => {
+    const controller = new PersonalArchivesController({
+      fetchPersonalFile: async () => {
+        throw new Error('Unpublished file must not be retrieved.');
+      }
+    });
     controller.directory = {
       schemaVersion: 1,
       characters: [
@@ -199,19 +236,21 @@ test('DP-032-012 reset returns to standby transition contract', () => {
       ]
     };
 
-    assert.equal(controller.selectCharacter('hidden'), false);
+    assert.equal(await controller.selectCharacter('hidden'), false);
     assert.equal(controller.getState().selectedCharacterId, null);
   });
 
-  test('DP-033-005 reset clears character selection', () => {
-    const controller = new PersonalArchivesController();
+  test('DP-033-005 reset clears character selection', async () => {
+    const controller = new PersonalArchivesController({
+      fetchPersonalFile: async () => minimalPersonalFile('ember-test', 'Ember Test')
+    });
     controller.directory = {
       schemaVersion: 1,
       characters: [
         { id: 'ember-test', displayName: 'Ember Test', personalFile: 'data/characters/ember-test.json', published: true, displayOrder: 1 }
       ]
     };
-    controller.selectCharacter('ember-test');
+    await controller.selectCharacter('ember-test');
     controller.reset();
     assert.equal(controller.getState().selectedCharacterId, null);
   });

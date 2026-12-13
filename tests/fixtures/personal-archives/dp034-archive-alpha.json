@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "archive-alpha",
+  "displayName": "A Very Long Synthetic Character Ω",
+  "artwork": {},
+  "identity": {
+    "name": { "status": "available", "value": "A Very Long Synthetic Character Ω" },
+    "pronouns": { "status": "missing" },
+    "occupation": { "status": "unknown" },
+    "profileSummary": { "status": "missing" }
+  },
+  "sections": {
+    "personal-dossier": { "enabled": true }
+  },
+  "sectionContent": {
+    "personal-dossier": {}
+  }
+}

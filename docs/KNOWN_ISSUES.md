@@ -2,7 +2,7 @@
 
 ## CWN-KI-001 — Hosted Desktop WebKit Scrapbook Navigation Stability
 
-**Status:** Resolved — Synchronization Corrected; Hosted Timeout Not Reproduced
+**Status:** Open — Accepted Non-Blocking Risk
 
 ### Historical actionability failure
 
@@ -39,4 +39,13 @@ Workflow [48857023313](https://github.com/StorlaT/CitiesWithoutNumbers/actions/r
 - **R3 local verification:** The unchanged Desktop WebKit Scrapbook scenarios and new lifecycle cases passed locally, including the two affected tests. Controlled cases cover pending decoding, active animation, cancellation, closure, replacement, stale completion, errors and reduced motion. This corrects the confirmed state race but does not establish the cause or resolution of the hosted timeout.
 - **Hosted verification:** Standard regression workflow [49005085025](https://github.com/StorlaT/CitiesWithoutNumbers/actions/runs/49005085025) passed on checkpoint `3ef031f42817bc38d0ece41f961e96cb98ca198e`. Both affected Desktop WebKit tests passed; the functional suite had zero failures.
 - **Disposition:** The confirmed state synchronization defect is corrected, and the recurrent hosted failure did not recur in the single post-correction hosted run. The historical hosted timeout's cause and relationship to the state defect remain undetermined; this result does not prove that the state defect caused the previous timeout.
-- **Risk classification:** Closed for the confirmed synchronization defect after successful hosted verification and product-owner native Safari acceptance. Preserve historical evidence and reopen if any criterion above is met.
+- **Risk classification at DP-03.3-CERT-R3:** The confirmed synchronization defect was corrected and the intermittent hosted reliability risk remained subject to reassessment; the historical hosted timeout's cause and relationship to the state defect remain undetermined.
+
+### DP-03.4 risk reconciliation — December 12, 2026
+
+- The product owner accepted CWN-KI-001 as an open, non-blocking hosted regression reliability risk on December 12, 2026.
+- The product owner reported not witnessing the intermittent issue on their Windows PC, MacBook or physical phone. This observation does not establish that the hosted failure is test-only or prove its root cause.
+- Latest affected workflow: `49034317609`, a documentation-only hosted regression. Preserve its functional diagnostic artifact `16642382899` and combined artifact `16643396155`; do not rerun it to obtain a pass.
+- Affected environment/tests remain Hosted Desktop WebKit and `REQ-SCRAPBOOK-102`/`REQ-SCRAPBOOK-103`. Confirmed production impact: none observed. Root cause: undetermined.
+- The earlier page-turn synchronization defect remains corrected by the DP-03.3-CERT-R3 change and is distinct from this accepted intermittent hosted reliability risk.
+- No new Scrapbook remediation cycle is authorized. Reassess only if the existing reopening criteria are met; do not classify the issue conclusively as test-only.

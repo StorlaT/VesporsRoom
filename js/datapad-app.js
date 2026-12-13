@@ -1,8 +1,24 @@
-import { PersonalArchivesController, PERSONAL_ARCHIVES_LOADING_STATE } from './personal-archives.js';
+import {
+  PersonalArchivesController,
+  PERSONAL_ARCHIVES_LOADING_STATE,
+  PERSONAL_ARCHIVES_SECTION_LABELS,
+  getPublishedCharacters,
+  getSectionContentStatus
+} from './personal-archives.js';
+import { PERSONAL_ARCHIVES_SECTIONS } from './personal-archives-validator.js';
 import { SystemActivityController, SYSTEM_ACTIVITY_MESSAGES } from './system-activity-controller.js';
 import { DigitalReconstructionEngine } from './digital-reconstruction.js';
 import { getPresentationTiming, selectPresentationProfile } from './presentation-timing.js';
-import { getPublishedCharacters } from './personal-archives.js';
+
+const SECTION_STATUS_LABELS = Object.freeze({
+  available: 'SECTION DATA PRESENT',
+  incomplete: 'INCOMPLETE INFORMATION',
+  missing: 'NO RECORDS FOUND',
+  unknown: 'UNKNOWN',
+  withheld: 'WITHHELD',
+  none: 'NONE',
+  'not-applicable': 'NOT APPLICABLE'
+});
 
 export function transitionDatapadState(state, destination = 'home', action = 'activate') {
   if (action === 'close' || action === 'reset') return { state: 'standby', destination: 'home' };
@@ -31,12 +47,35 @@ export class DatapadApp {
     this.deviceOwner = Object.freeze({ id: 'vespor', displayName: 'Vespor' });
     this.presentationReady = false;
     this.archivesDataReady = null;
+    this.sectionNavigationFocus = null;
+    this.portraitStatusObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => this.syncPortraitStatusGeometry())
+      : null;
+    this.portraitStatusObservedHeader = null;
+    this.trackSectionNavigationFocus = (event) => {
+      if (event.target === document.body) return;
+      if (!this.applicationHost?.contains(event.target)) {
+        this.sectionNavigationFocus = null;
+        return;
+      }
+      const control = event.target instanceof HTMLElement
+        ? event.target.closest('[data-section-control]')
+        : null;
+      this.sectionNavigationFocus = control
+        ? {
+            sectionId: control.dataset.sectionId || control.value,
+            controlKind: control.dataset.sectionControl
+          }
+        : null;
+    };
+    document.addEventListener('focusin', this.trackSectionNavigationFocus);
   }
 
   createElement() {
     const element = document.createElement('section');
     element.className = 'datapad-app';
     element.setAttribute('aria-label', 'Personal datapad application');
+    this.applicationElement = element;
 
     this.applicationHost = document.createElement('div');
     this.applicationHost.className = 'datapad-app__host';
@@ -76,6 +115,9 @@ export class DatapadApp {
     if (previousState === 'active') {
       this.personalArchives.invalidate();
       this.systemActivity.cancel();
+      this.reconstruction.cancel();
+      this.presentationReady = false;
+      this.archivesDataReady = null;
     }
     this.render();
     return previousState === 'active' ? 'home' : 'active';
@@ -87,36 +129,11 @@ export class DatapadApp {
     this.destination = transition.destination;
 
     if (destination === 'personal-archives') {
-      this.systemActivity.cancel();
-      this.reconstruction.cancel();
-      this.presentationReady = false;
-      this.archivesDataReady = null;
       this.personalArchives.reset();
-      this.render();
-      const operationStartedAt = performance.now();
-      const presentationTiming = getPresentationTiming(selectPresentationProfile(window.innerWidth, window.innerHeight));
-      this.systemActivity.presentationTiming = presentationTiming;
-      this.reconstruction.begin(this.applicationHost, {
-        reducedMotion: this.reducedMotionMedia.matches,
-        startedAt: operationStartedAt,
-        durationMs: presentationTiming.durationMs
-      });
-      this.systemActivity.start('openPersonalArchives', async () => {
+      this.startArchivesJourney(async () => {
         await this.personalArchives.open((state) => {
           this.archivesDataReady = state;
         });
-        return this.personalArchives.getState();
-      }).then((result) => {
-        if (result.cancelled) return;
-        if (this.destination !== 'personal-archives') return;
-        this.archivesDataReady = this.personalArchives.getState();
-        this.presentationReady = true;
-        this.render();
-        if (result.error || result.result?.loadingState === 'error') {
-          this.reconstruction.error();
-        } else {
-          this.reconstruction.resolve();
-        }
       });
     } else {
       this.reconstruction.cancel();
@@ -128,6 +145,41 @@ export class DatapadApp {
     }
   }
 
+  startArchivesJourney(operation) {
+    this.systemActivity.cancel();
+    this.reconstruction.cancel();
+    this.presentationReady = false;
+    this.archivesDataReady = null;
+    this.render();
+
+    const operationStartedAt = performance.now();
+    const presentationTiming = getPresentationTiming(selectPresentationProfile(window.innerWidth, window.innerHeight));
+    this.systemActivity.presentationTiming = presentationTiming;
+    this.reconstruction.begin(this.applicationHost, {
+      reducedMotion: this.reducedMotionMedia.matches,
+      startedAt: operationStartedAt,
+      durationMs: presentationTiming.durationMs
+    });
+
+    this.systemActivity.start('openPersonalArchives', async () => {
+      await operation();
+      return this.personalArchives.getState();
+    }).then((result) => {
+      if (result.cancelled || this.destination !== 'personal-archives') return;
+      const state = this.personalArchives.getState();
+      this.archivesDataReady = state;
+      this.presentationReady = true;
+      this.render();
+      if (result.error || state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.error) {
+        this.reconstruction.error();
+        this.focusPersonalFileHeading();
+      } else {
+        this.reconstruction.resolve();
+        if (state.archiveLocation === 'personal-file') this.focusPersonalFileHeading();
+      }
+    });
+  }
+
   reset() {
     const transition = transitionDatapadState(this.state, 'home', 'reset');
     this.state = transition.state;
@@ -136,6 +188,9 @@ export class DatapadApp {
     this.reconstruction.cancel();
     this.presentationReady = false;
     this.archivesDataReady = null;
+    this.sectionNavigationFocus = null;
+    this.portraitStatusObserver?.disconnect();
+    this.portraitStatusObservedHeader = null;
     this.systemActivity.cancel();
     if (this.applicationHost) this.applicationHost.replaceChildren();
     if (this.activityElement) this.activityElement.hidden = true;
@@ -250,31 +305,34 @@ export class DatapadApp {
 
     element.className = 'datapad-app__host personal-archives';
 
-    const header = this.createSharedHeader('PERSONAL ARCHIVES', 'CHARACTER DIRECTORY');
+    const isDirectory = state.archiveLocation === 'directory';
+    const header = this.createSharedHeader('PERSONAL ARCHIVES', isDirectory ? 'CHARACTER DIRECTORY' : 'PERSONAL FILE');
 
     const content = document.createElement('div');
-    content.className = 'personal-archives__content';
+    content.className = `personal-archives__content${isDirectory ? '' : ' personal-archives__content--file'}`;
     content.setAttribute('role', 'region');
-    content.setAttribute('aria-label', 'Personal Archives Character Directory');
+    content.setAttribute('aria-label', isDirectory ? 'Personal Archives Character Directory' : 'Personal File');
 
-    if (!this.presentationReady) {
-      content.append(this.createArchivesStatus('LOADING DIRECTORY', 'Loading the character directory…', 'status'));
-    } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.loading) {
-      content.append(this.createArchivesStatus('LOADING DIRECTORY', 'Loading the character directory…', 'status'));
-    } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.error) {
-      content.append(this.createArchivesStatus(state.error.title, state.error.message, 'alert'));
-    } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.empty) {
-      content.append(this.createArchivesStatus('NO RECORDS FOUND', null, 'status', 'empty'));
-    } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.ready) {
-      content.append(this.createCharacterDirectory(state.directory));
+    if (isDirectory) {
+      if (!this.presentationReady || state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.loading) {
+        content.append(this.createArchivesStatus('LOADING DIRECTORY', 'Loading the character directory…', 'status'));
+      } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.error) {
+        content.append(this.createArchivesStatus(state.error.title, state.error.message, 'alert'));
+      } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.empty) {
+        content.append(this.createArchivesStatus('NO RECORDS FOUND', null, 'status', 'empty'));
+      } else if (state.loadingState === PERSONAL_ARCHIVES_LOADING_STATE.ready) {
+        content.append(this.createCharacterDirectory(state.directory));
+      } else {
+        content.append(this.createArchivesStatus('CHARACTER DIRECTORY', 'Initializing Personal Archives…', 'status'));
+      }
     } else {
-      content.append(this.createArchivesStatus('CHARACTER DIRECTORY', 'Initializing Personal Archives…', 'status'));
+      this.renderPersonalFile(content, state);
     }
 
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'personal-archives__back';
-    back.setAttribute('aria-label', 'Back');
+    back.setAttribute('aria-label', isDirectory ? 'Back' : 'Back to Character Directory');
 
     const chevron = document.createElement('span');
     chevron.className = 'personal-archives__back-chevron';
@@ -286,11 +344,239 @@ export class DatapadApp {
     label.textContent = 'BACK';
 
     back.append(chevron, label);
-    back.addEventListener('click', () => this.navigate('home'));
+    back.addEventListener('click', () => {
+      if (isDirectory) this.navigate('home');
+      else this.returnToDirectory();
+    });
 
     const footer = this.createSharedFooter(back);
 
     element.replaceChildren(header, content, footer);
+  }
+
+  renderPersonalFile(content, state) {
+    if (!this.presentationReady || state.fileLoadingState === PERSONAL_ARCHIVES_LOADING_STATE.loading) {
+      content.append(this.createArchivesStatus('RETRIEVING PERSONAL FILE', 'Retrieving and validating the selected character record…', 'status'));
+      return;
+    }
+    if (state.fileLoadingState === PERSONAL_ARCHIVES_LOADING_STATE.error) {
+      content.append(this.createArchivesStatus(state.fileError.title, state.fileError.message, 'alert'));
+      return;
+    }
+
+    const entry = state.directory?.characters?.find((character) => character.id === state.selectedCharacterId);
+    if (!state.personalFile || !entry) {
+      content.append(this.createArchivesStatus('PERSONAL FILE UNAVAILABLE', 'The selected Personal File could not be presented.', 'alert'));
+      return;
+    }
+    content.append(this.createPersonalFile(state.personalFile, entry, state.selectedSectionId));
+  }
+
+  createPersonalFile(record, directoryEntry, selectedSectionId) {
+    const file = document.createElement('div');
+    file.className = 'personal-archives__file';
+    file.dataset.characterId = record.id;
+
+    const identity = document.createElement('header');
+    identity.className = 'personal-archives__identity';
+
+    const mark = document.createElement('span');
+    mark.className = 'personal-archives__file-mark';
+    const identityMark = record.artwork.identityMark || directoryEntry.identityMark;
+    if (identityMark) {
+      const image = document.createElement('img');
+      image.src = identityMark;
+      image.alt = `${record.displayName} Identity Mark`;
+      image.loading = 'eager';
+      image.addEventListener('error', () => {
+        mark.replaceChildren(this.createNeutralIdentityMark(`${record.displayName} Identity Mark fallback`));
+      }, { once: true });
+      mark.append(image);
+    } else {
+      mark.append(this.createNeutralIdentityMark(`${record.displayName} Identity Mark fallback`));
+    }
+
+    const identityDetails = document.createElement('div');
+    identityDetails.className = 'personal-archives__identity-details';
+    const name = document.createElement('h4');
+    name.className = 'personal-archives__character-name';
+    name.tabIndex = -1;
+    name.textContent = record.displayName;
+
+    const occupation = document.createElement('p');
+    occupation.className = 'personal-archives__occupation';
+    const occupationLabel = document.createElement('span');
+    occupationLabel.className = 'personal-archives__field-label';
+    occupationLabel.textContent = 'OCCUPATION';
+    const occupationValue = document.createElement('span');
+    occupationValue.className = 'personal-archives__field-value';
+    occupationValue.textContent = this.getStatusValue(record.identity.occupation);
+    occupation.append(occupationLabel, occupationValue);
+    identityDetails.append(name, occupation);
+    identity.append(mark, identityDetails);
+
+    if (record.artwork.nameplate) {
+      const nameplate = document.createElement('img');
+      nameplate.className = 'personal-archives__nameplate';
+      nameplate.src = record.artwork.nameplate;
+      nameplate.alt = '';
+      nameplate.loading = 'lazy';
+      nameplate.addEventListener('error', () => nameplate.remove(), { once: true });
+      identity.append(nameplate);
+    }
+
+    const workspace = document.createElement('div');
+    workspace.className = 'personal-archives__workspace';
+
+    const navigation = document.createElement('nav');
+    navigation.className = 'personal-archives__section-navigation';
+    navigation.setAttribute('aria-label', 'Personal File sections');
+
+    const sectionSelectLabel = document.createElement('label');
+    sectionSelectLabel.className = 'personal-archives__section-select-label';
+    sectionSelectLabel.textContent = 'Personal File section';
+    const sectionSelect = document.createElement('select');
+    sectionSelect.className = 'personal-archives__section-select';
+    sectionSelect.setAttribute('aria-label', 'Personal File section');
+    sectionSelect.dataset.sectionControl = 'select';
+
+    for (const sectionId of PERSONAL_ARCHIVES_SECTIONS) {
+      if (record.sections[sectionId]?.enabled !== true) continue;
+      const label = PERSONAL_ARCHIVES_SECTION_LABELS[sectionId];
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'personal-archives__section-button';
+      button.textContent = label;
+      button.dataset.sectionControl = 'sidebar';
+      button.dataset.sectionId = sectionId;
+      if (sectionId === selectedSectionId) button.setAttribute('aria-current', 'page');
+      button.addEventListener('click', () => this.selectPersonalFileSection(sectionId, 'sidebar'));
+      navigation.append(button);
+
+      const option = document.createElement('option');
+      option.value = sectionId;
+      option.textContent = label;
+      sectionSelect.append(option);
+    }
+
+    sectionSelect.value = selectedSectionId;
+    sectionSelect.addEventListener('change', () => this.selectPersonalFileSection(sectionSelect.value, 'select'));
+    sectionSelectLabel.append(sectionSelect);
+
+    const sectionContent = document.createElement('section');
+    sectionContent.className = 'personal-archives__section-content';
+    sectionContent.setAttribute('aria-labelledby', 'personal-file-section-title');
+    sectionContent.setAttribute('aria-live', 'polite');
+    sectionContent.id = 'personal-file-section-content';
+    sectionContent.tabIndex = -1;
+    sectionSelect.setAttribute('aria-controls', sectionContent.id);
+
+    const sectionTitle = document.createElement('h4');
+    sectionTitle.id = 'personal-file-section-title';
+    sectionTitle.textContent = PERSONAL_ARCHIVES_SECTION_LABELS[selectedSectionId];
+    sectionContent.append(sectionTitle, this.createSectionPreview(record, selectedSectionId));
+
+    workspace.append(navigation, sectionSelectLabel, sectionContent);
+    file.append(identity, workspace);
+    return file;
+  }
+
+  createSectionPreview(record, sectionId) {
+    const preview = document.createElement('div');
+    preview.className = 'personal-archives__section-preview';
+
+    const status = getSectionContentStatus(record, sectionId);
+    const heading = document.createElement('p');
+    heading.className = 'personal-archives__section-state';
+    heading.textContent = SECTION_STATUS_LABELS[status] || 'INFORMATION STATUS UNAVAILABLE';
+    preview.append(heading);
+
+    const note = document.createElement('p');
+    note.className = 'personal-archives__provisional-note';
+    note.textContent = sectionId === 'personal-dossier'
+      ? 'Temporary DP-03.4 navigation preview. Detailed Personal Dossier rendering is deferred to DP-03.5.'
+      : 'Temporary DP-03.4 navigation preview. Complete section rendering is deferred to later development phases.';
+    preview.append(note);
+    return preview;
+  }
+
+  getStatusValue(envelope) {
+    if (envelope.status === 'available') return envelope.value;
+    if (envelope.status === 'incomplete') {
+      return envelope.value ? `${envelope.value} — INCOMPLETE` : 'INCOMPLETE';
+    }
+    return {
+      missing: 'INFORMATION MISSING',
+      unknown: 'UNKNOWN',
+      withheld: 'WITHHELD',
+      none: 'NONE',
+      'not-applicable': 'NOT APPLICABLE'
+    }[envelope.status] || 'INFORMATION STATUS UNAVAILABLE';
+  }
+
+  selectPersonalFileSection(sectionId, controlKind) {
+    if (!this.personalArchives.selectSection(sectionId)) return;
+    this.render();
+    requestAnimationFrame(() => this.restoreSectionNavigationFocus(sectionId, controlKind));
+  }
+
+  restoreSectionNavigationFocus(sectionId, preferredControl = 'sidebar') {
+    const controls = Array.from(this.applicationHost.querySelectorAll('[data-section-control]'));
+    const control = controls.find((candidate) => (
+      candidate.dataset.sectionId === sectionId &&
+      candidate.dataset.sectionControl === preferredControl &&
+      candidate.getClientRects().length > 0
+    )) || controls.find((candidate) => (
+      (candidate.dataset.sectionId === sectionId || candidate.value === sectionId) &&
+      candidate.getClientRects().length > 0
+    ));
+    control?.focus({ preventScroll: true });
+  }
+
+  returnToDirectory() {
+    this.systemActivity.cancel();
+    this.reconstruction.cancel();
+    if (!this.personalArchives.returnToDirectory()) return;
+    this.presentationReady = true;
+    this.render();
+
+    const state = this.personalArchives.getState();
+    requestAnimationFrame(() => {
+      const content = this.applicationHost.querySelector('.personal-archives__content');
+      if (content) content.scrollTop = state.directoryScrollTop;
+      const row = Array.from(this.applicationHost.querySelectorAll('.personal-archives__directory-row'))
+        .find((candidate) => candidate.dataset.characterId === state.directoryFocusCharacterId);
+      row?.focus({ preventScroll: true });
+    });
+  }
+
+  openPersonalFile(characterId) {
+    const state = this.personalArchives.getState();
+    const isPublished = getPublishedCharacters(state.directory)
+      .some((character) => character.id === characterId);
+    if (state.archiveLocation !== 'directory' ||
+        state.loadingState !== PERSONAL_ARCHIVES_LOADING_STATE.ready ||
+        !isPublished) return false;
+
+    const content = this.applicationHost.querySelector('.personal-archives__content');
+    this.presentationReady = false;
+    const operation = this.personalArchives.selectCharacter(characterId, {
+      scrollTop: content?.scrollTop || 0,
+      focusCharacterId: characterId
+    }, (nextState) => {
+      this.archivesDataReady = nextState;
+      this.render();
+    });
+    this.startArchivesJourney(() => operation);
+    return true;
+  }
+
+  focusPersonalFileHeading() {
+    const heading = this.applicationHost?.querySelector(
+      '.personal-archives__character-name, .personal-archives__status h4'
+    );
+    heading?.focus({ preventScroll: true });
   }
 
   createArchivesStatus(title, message, role, variant = null) {
@@ -299,6 +585,7 @@ export class DatapadApp {
     if (variant) status.classList.add(`personal-archives__status--${variant}`);
 
     const heading = document.createElement('h4');
+    heading.tabIndex = -1;
     heading.textContent = title;
     if (message) {
       const text = document.createElement('p');
@@ -354,19 +641,49 @@ export class DatapadApp {
 
       row.append(mark, name, chevron);
       row.addEventListener('click', () => {
-        this.personalArchives.selectCharacter(character.id);
+        this.openPersonalFile(character.id);
       });
       list.append(row);
     }
     return list;
   }
 
-  createNeutralIdentityMark() {
+  createNeutralIdentityMark(accessibleName = null) {
     const fallback = document.createElement('span');
     fallback.className = 'personal-archives__identity-fallback';
-    fallback.setAttribute('aria-hidden', 'true');
+    if (accessibleName) {
+      fallback.setAttribute('role', 'img');
+      fallback.setAttribute('aria-label', accessibleName);
+    } else {
+      fallback.setAttribute('aria-hidden', 'true');
+    }
     fallback.textContent = '◇';
     return fallback;
+  }
+
+  handleResize() {
+    const active = document.activeElement;
+    const activeControl = active instanceof HTMLElement && active.matches('[data-section-control]')
+      ? active
+      : null;
+    const focus = activeControl
+      ? {
+          sectionId: activeControl.dataset.sectionId || activeControl.value,
+          controlKind: activeControl.dataset.sectionControl
+        }
+      : this.sectionNavigationFocus;
+    if (focus) {
+      const nextControl = focus.controlKind === 'sidebar' ? 'select' : 'sidebar';
+      requestAnimationFrame(() => {
+        const current = document.activeElement;
+        if (current instanceof HTMLElement &&
+            current.matches('[data-section-control]') &&
+            current.getClientRects().length > 0) return;
+        this.restoreSectionNavigationFocus(focus.sectionId, nextControl);
+      });
+    }
+    this.reconstruction.refreshGeometry();
+    this.syncPortraitStatusGeometry();
   }
 
   renderSystemStatus(activity) {
@@ -410,7 +727,7 @@ export class DatapadApp {
   }
 
   syncPortraitStatusGeometry() {
-    const app = this.elements.values().next().value;
+    const app = this.applicationElement;
     if (!app) return;
 
     const header = app.querySelector('.datapad-app__header');
@@ -419,6 +736,27 @@ export class DatapadApp {
     const portrait = window.matchMedia('(max-width: 1023px) and (orientation: portrait), (max-height: 599px) and (orientation: portrait)').matches;
     header.style.removeProperty('height');
     this.activityElement.style.removeProperty('top');
-    if (!portrait) return;
+    if (!portrait) {
+      header.style.removeProperty('padding-bottom');
+      this.portraitStatusObserver?.disconnect();
+      this.portraitStatusObservedHeader = null;
+      return;
+    }
+
+    if (this.portraitStatusObserver && this.portraitStatusObservedHeader !== header) {
+      this.portraitStatusObserver.disconnect();
+      this.portraitStatusObserver.observe(header);
+      this.portraitStatusObserver.observe(this.activityElement);
+      this.portraitStatusObservedHeader = header;
+    }
+
+    const rootStyles = getComputedStyle(document.documentElement);
+    const separatorGap = parseFloat(rootStyles.getPropertyValue('--datapad-portrait-status-separator-gap')) || 0;
+    const statusHeight = this.activityElement.getBoundingClientRect().height;
+    header.style.paddingBottom = `${statusHeight + separatorGap}px`;
+
+    const appTop = app.getBoundingClientRect().top;
+    const headerBottom = header.getBoundingClientRect().bottom;
+    this.activityElement.style.top = `${headerBottom - appTop - statusHeight - separatorGap}px`;
   }
 }

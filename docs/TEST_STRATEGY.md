@@ -70,6 +70,7 @@ Desktop Chromium, Desktop Firefox and Desktop WebKit plus Mobile Chromium and Mo
 
 ## Visual regression
 Visual baselines require a human-reviewed, stable reference environment. Windows baselines must not be compared with Linux baselines. Existing baselines may not be automatically regenerated. Initial visual tests report pending baseline approval unless approved snapshots are present.
+`tests/visual/candidates.spec.js` writes captures into `visual-candidates/` and can overwrite existing candidate files. Exclude it from preservation-sensitive regression runs; only run candidate capture when an authorized review explicitly requests refreshed images.
 
 ## Phase 3.1 stabilization coverage
 - Desktop geometry assertions use intrinsic 1670×942 dimensions and cross-multiplication browser pixel-rounding tolerance.
@@ -248,7 +249,7 @@ Feature: Static project foundation
 - The dedicated functional artifact step uses `if: always()` so traces, error-context files and failure diagnostics survive functional-suite failure.
 - The existing combined visual/test artifact upload remains unchanged.
 - This is diagnostic artifact collection only; Playwright browser projects, worker count, retries, assertions, exclusions and timeouts remain unchanged.
-- CWN-KI-001 records the confirmed page-turn state synchronization defect as corrected after successful native Safari acceptance and the post-correction hosted regression. The earlier hosted timeout's cause remains undetermined; historical evidence and reopening criteria remain preserved.
+- CWN-KI-001 is open as an accepted non-blocking intermittent hosted Desktop WebKit reliability risk. The confirmed page-turn synchronization defect was corrected separately in DP-03.3-CERT-R3; the latest affected workflow is `49034317609`, with functional diagnostic artifact `16642382899` preserved. The hosted failure's root cause remains undetermined; do not rerun to obtain a pass or classify the issue as conclusively test-only.
 
 ## DP-03.3 Character Directory coverage
 - Unit coverage verifies published filtering, configured ordering, all-unpublished empty state, selection intent and reset behavior.
@@ -262,7 +263,7 @@ Feature: Static project foundation
 - The complete suite result is 115 unit passed and 321 Playwright passed, 261 skipped, zero failures.
 
 ## DP-03.3 certification reconciliation
-- Following product-owner authorization, `DP-033-103` verifies Enter and Space keep focus, Tab reaches the next row and selection preserves directory scroll position. Before the fix, the focused row was replaced and focus moved to the document body.
+- At the DP-03.3 checkpoint, `DP-033-103` verified Enter and Space kept focus, Tab reached the next row and selection preserved directory scroll position. DP-03.4 updates that selection flow: `DP-034-102` verifies activation opens the Personal File and Back restores the directory row focus and scroll.
 - `DP-033-A11Y` runs Axe against a populated directory in all six projects. The focused run produced 26 passes and 10 configured mobile skips; this is separate from the historical complete R1 run.
 - The Pages workflow deploys an allowlisted static artifact; verify its production files, relative subpath serving and absence of test fixtures and development review tools. The repository itself is not a private data store.
 
@@ -270,3 +271,14 @@ Feature: Static project foundation
 - `DP-033-R3-001` through `DP-033-R3-007` use controlled decode and animation promises with the actual viewer and DOM to verify immediate turning state, pending decode, animation, navigation and cleanup, cancellation, closure, replacement, stale completion, errors and reduced motion.
 - Individual image decode rejection retains the existing settled-and-continue behavior; animation rejection verifies logged recovery. Controlled animation completion is supplemented by the existing unmodified real-animation `REQ-SCRAPBOOK-102` and `REQ-SCRAPBOOK-103` tests.
 - No timeout, retry, browser project, worker, assertion or exclusion was changed. The historical hosted failure remains unresolved until independently verified or accepted; passing local tests do not establish its cause.
+
+## DP-03.4 Personal File navigation coverage
+- Unit tests use deterministic fixtures and deferred promises to verify that the directory does not fetch records, selection fetches only one published record, record/schema/integrity errors are rejected, statuses remain distinct, Back state is restored, and stale success/failure results are ignored.
+- Functional coverage verifies keyboard and touch activation, default Dossier selection, enabled section order, section switching, Character Directory Back focus/scroll, record switching, error recovery, Home and Viewer-dismissal cancellation, independent scrolling, and responsive selector/sidebar focus transfer without refetching.
+- The responsive test asserts measured 200% text layout: System Activity does not overlap header text, portrait content remains horizontally contained and vertically scrollable, and the section selector and selected content remain reachable.
+- `DP-034-A11Y` applies Axe to the populated Personal File. It is an automated regression check, not a complete WCAG 2.2 AA certification.
+- `DP-034-033` uses Playwright touch selection; six existing browser projects and repository-subpath integration remain unchanged.
+- Synthetic-only review fixtures are served locally by `ci-artifacts/serve-dp034-review.cjs`. The server allowlists application runtime/assets/gallery and explicit synthetic record responses; production `data/characters.json`, deployment workflows and the Pages allowlist are unchanged.
+- The gallery under `visual-candidates/dp034-personal-file/` contains actual runtime captures. They are review candidates, not pixel baselines; no baseline is regenerated or accepted.
+- Preservation-safe full regression command: `npm run test:unit` followed by `npx playwright test tests/functional tests/integration tests/accessibility tests/visual/visual.spec.js`. This runs all behavior and visual-smoke specs while excluding the candidate generator.
+- Final preservation-safe result: 132 unit tests and 392 Playwright tests passed, 202 configured skips and zero failures.

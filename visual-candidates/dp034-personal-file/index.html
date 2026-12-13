@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Development-only DP-03.4 Personal File visual review candidates.">
+  <link rel="icon" href="data:,">
+  <title>DP-03.4 Personal File Review</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-monospace, Consolas, monospace;
+      background: #071019;
+      color: #d7edf1;
+      line-height: 1.5;
+    }
+    body { max-width: 1500px; margin: 0 auto; padding: 1.5rem; }
+    h1, h2 { letter-spacing: 0.06em; }
+    .notice, .instructions { border: 1px solid #00e5ff; padding: 1rem; margin-bottom: 1.5rem; }
+    .instructions { border-color: #31505b; }
+    .instructions a, a { color: #72edff; }
+    .candidate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 1rem;
+    }
+    figure { min-width: 0; margin: 0; border: 1px solid #26424d; background: #0b1922; }
+    figure img { display: block; width: 100%; height: auto; background: #02070a; }
+    figcaption { padding: 0.75rem; }
+    figcaption small { display: block; margin-top: 0.3rem; color: #92adb5; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DP-03.4 Personal File Navigation</h1>
+    <p class="notice">Synthetic development candidates only. These images are not approved visual baselines. Production campaign data and artwork are unchanged.</p>
+  </header>
+
+  <section class="instructions" aria-labelledby="review-instructions">
+    <h2 id="review-instructions">Interactive review</h2>
+    <p><a href="../../">Open the synthetic Personal Archives application</a>. Choose Ember Test to explore all sections, A Very Long Synthetic Character Ω for a dossier-only file, Broken Mark Fixture for the neutral mark fallback, or Unavailable Fixture for a recoverable retrieval error.</p>
+    <p>To review on a physical device, run <code>node .\ci-artifacts\serve-dp034-review.cjs</code> from the repository root on the same trusted local network, then open the printed physical-device address. The server serves only the application runtime, required assets, the DP-03.4 gallery and synthetic Personal Archives responses.</p>
+    <p>Section content is intentionally a temporary navigation preview. Complete Personal Dossier and optional-section renderers are deferred; this phase does not request visual baseline acceptance.</p>
+  </section>
+
+  <main>
+    <h2>Desktop and landscape</h2>
+    <div class="candidate-grid">
+      <figure><img src="candidates/desktop-personal-file.png" alt="Synthetic desktop Personal File showing the identity header and section navigation"><figcaption>Desktop Personal File<small>1280 × 720 · Personal Dossier selected</small></figcaption></figure>
+      <figure><img src="candidates/desktop-section-selection.png" alt="Synthetic desktop Personal History section selected in the left navigation"><figcaption>Desktop section selection<small>1280 × 720 · Active section is labelled and emphasized</small></figcaption></figure>
+      <figure><img src="candidates/desktop-independent-scroll.png" alt="Synthetic desktop Personal File with independent section content and navigation scrolling"><figcaption>Independent scrolling<small>1280 × 720 · Temporary layout samples are not character data</small></figcaption></figure>
+      <figure><img src="candidates/mobile-landscape-personal-file.png" alt="Synthetic Personal File in mobile landscape with sidebar navigation"><figcaption>Mobile landscape<small>844 × 390 · Sidebar navigation</small></figcaption></figure>
+    </div>
+
+    <h2>Portrait, identity and recovery</h2>
+    <div class="candidate-grid">
+      <figure><img src="candidates/mobile-portrait-personal-file.png" alt="Synthetic Personal File in mobile portrait with a section selector"><figcaption>Mobile portrait Personal File<small>390 × 844 · Native section selector</small></figcaption></figure>
+      <figure><img src="candidates/mobile-portrait-section-selector.png" alt="Synthetic mobile portrait section selector with Equipment selected"><figcaption>Portrait section selection<small>390 × 844 · Equipment selected</small></figcaption></figure>
+      <figure><img src="candidates/long-character-name.png" alt="Synthetic Personal File with a long Unicode character display name"><figcaption>Long identity information<small>1280 × 720 · Synthetic Unicode display name</small></figcaption></figure>
+      <figure><img src="candidates/missing-identity-mark.png" alt="Synthetic Personal File using the neutral fallback after the Identity Mark fails to load"><figcaption>Missing Identity Mark fallback<small>1280 × 720 · Original artwork remains untouched</small></figcaption></figure>
+      <figure><img src="candidates/retrieval-error.png" alt="Synthetic unavailable Personal File showing a recoverable error and Back control"><figcaption>Retrieval error<small>1280 × 720 · Back returns to the Character Directory</small></figcaption></figure>
+      <figure><img src="candidates/text-scale-200.png" alt="Synthetic mobile Personal File identity header with 200 percent root text scaling"><figcaption>200% text scaling — identity<small>390 × 844 · Portrait content scrolls within the screen safe area</small></figcaption></figure>
+      <figure><img src="candidates/text-scale-200-section.png" alt="Synthetic mobile Personal File section selector and content at 200 percent root text scaling"><figcaption>200% text scaling — section controls<small>390 × 844 · The selector and selected content remain reachable</small></figcaption></figure>
+    </div>
+  </main>
+</body>
+</html>

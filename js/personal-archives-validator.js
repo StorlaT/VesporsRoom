@@ -411,6 +411,54 @@ export function validateCrossRecordIntegrity(directory, records = {}, options = 
   return createValidationResult(errors.length === 0, errors);
 }
 
+export function validateSelectedPersonalFileIntegrity(directory, characterId, record) {
+  const errors = [];
+  if (!isObject(directory) || !Array.isArray(directory.characters)) {
+    return createValidationResult(false, [{
+      code: 'PA_INVALID_DIRECTORY',
+      path: 'directory',
+      message: 'Selected-record integrity requires a directory object with a characters array.'
+    }]);
+  }
+
+  const entry = directory.characters.find((character) => character?.id === characterId);
+  if (!entry) {
+    error(errors, 'PA_UNKNOWN_CHARACTER_SELECTION', 'characterId', 'Selected character is not present in the directory.', characterId);
+    return createValidationResult(false, errors);
+  }
+  if (entry.published !== true) {
+    error(errors, 'PA_UNPUBLISHED_CHARACTER_SELECTION', 'characterId', 'Selected character is not published.', characterId);
+  }
+  if (!isObject(record)) {
+    error(errors, 'PA_INVALID_PERSONAL_FILE', 'record', 'Selected Personal File must be a JSON object.', characterId);
+    return createValidationResult(false, errors);
+  }
+  if (record.id !== entry.id) {
+    error(errors, 'PA_RECORD_ID_MISMATCH', 'id', 'Directory and Personal File IDs must match.', characterId);
+  }
+  if (record.displayName !== entry.displayName) {
+    error(errors, 'PA_RECORD_NAME_MISMATCH', 'displayName', 'Directory and Personal File display names must match.', characterId);
+  }
+  if (record.schemaVersion !== directory.schemaVersion) {
+    error(errors, 'PA_SCHEMA_VERSION_MISMATCH', 'schemaVersion', 'Directory and Personal File schema versions must match.', characterId);
+  }
+
+  const connections = record.sectionContent?.connections;
+  if (Array.isArray(connections?.value)) {
+    for (const connection of connections.value) {
+      if (typeof connection.personalFileReference !== 'string') continue;
+      const target = directory.characters.find((character) => character?.id === connection.personalFileReference);
+      if (!target) {
+        error(errors, 'PA_BROKEN_CHARACTER_REFERENCE', 'sectionContent.connections', 'Cross-character Personal File reference is not a directory entry.', characterId);
+      } else if (target.published !== true) {
+        error(errors, 'PA_UNPUBLISHED_CHARACTER_REFERENCE', 'sectionContent.connections', 'Cross-character reference must target a published character.', characterId);
+      }
+    }
+  }
+
+  return createValidationResult(errors.length === 0, errors);
+}
+
 export function validateCharacterData(directory, records = {}, options = {}) {
   const directoryResult = validateDirectory(directory);
   const fileResults = {};

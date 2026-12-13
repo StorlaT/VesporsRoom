@@ -92,7 +92,17 @@
 This matrix supports future implementation test naming. It does not implement those tests or claim that future acceptance has passed.
 
 ## DP-03.3 certification reconciliation
-- PA-REQ-001 and PA-REQ-013: `DP-033-103` verifies keyboard focus, subsequent Tab navigation and scroll preservation after selection.
+- At the DP-03.3 checkpoint, `DP-033-103` verified keyboard focus, subsequent Tab navigation and scroll preservation when recording selection intent. DP-03.4 supersedes that selection behavior and `DP-034-102` verifies keyboard activation opens the Personal File and Back restores row focus and scroll.
 - PA-REQ-013: `DP-033-A11Y` checks a populated directory with Axe across the six configured projects; automated checks do not prove complete WCAG conformance.
 - PA-REQ-011: the Pages workflow packages production paths only. Fixtures and review tools are excluded from the deployment artifact; repository contents are not private.
 - Product-owner approval of VR-001 through VR-009 was supplied on December 11, 2026. Production Identity Mark artwork verification remains deferred to DP-03.7 and DP-03.8.
+
+## DP-03.4 Personal File navigation traceability
+- `PA-REQ-001`, `PA-REQ-006`, `PA-REQ-007` and `PA-REQ-010`: controller unit coverage verifies published-only selection, one-record retrieval, schema and integrity enforcement, status distinctions, unavailable/invalid records, Back context and stale success/failure isolation.
+- `PA-REQ-002`, `PA-REQ-003`, `PA-REQ-008` and `PA-REQ-013`: `tests/functional/personal-file.spec.js` verifies identity, default section, established section order, data-driven enabled sections, section selection, touch, scroll, error recovery, responsive focus transfer, 200% text scaling and containment.
+- `PA-REQ-009`: functional coverage verifies a broken Identity Mark uses the neutral fallback without blocking navigation.
+- `PA-REQ-010`: DP-034 functional coverage verifies Home and Viewer dismissal abort pending record requests; controlled unit cases verify stale success and failure cannot replace current state.
+- `PA-REQ-013`: `DP-034-A11Y` checks the populated Personal File with Axe across the configured projects. Automated checks do not establish complete WCAG conformance or replace product-owner review.
+- `DP034-AC-001`–`DP034-AC-045` are engineering acceptance criteria. `DP034-AC-046`–`DP034-AC-050` require explicit product-owner desktop, portrait, landscape, physical-device and responsive-state confirmation.
+- Preservation-safe full local regression passed with 132 unit tests and 392 Playwright tests, 202 configured skips and zero failures; the candidate screenshot generator was excluded to preserve existing review evidence.
+- Production character data stays empty; synthetic data, the review server and gallery remain outside the production Pages allowlist.

@@ -25,9 +25,9 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 
 ## VR-01 project identity migration
 - VR-01A prepared the approved administrative migration from the former CitiesWithoutNumbers project identity to **Vespor's Room**.
-- VR-01B implements the approved repository, package, website and documentation identity updates, genuine `/VesporsRoom/` regression coverage and migration certification; local and hosted regression and Pages deployment are complete, with final product-owner acceptance pending.
-- VR-01 is an administrative migration only; it does not change application behavior, artwork, campaign data or established phase and requirement identifiers.
-- DP-03.4 remains the next planned feature-development phase and requires separate authorization.
+- VR-01B completed the approved repository, package, website and documentation identity updates, genuine `/VesporsRoom/` regression coverage and migration certification; local/hosted regression, Pages deployment and migration engineering acceptance are recorded in `VR_01_PROJECT_IDENTITY_MIGRATION.md`.
+- VR-01 was an administrative migration only; it did not change application behavior, artwork, campaign data or established phase and requirement identifiers.
+- DP-03.4 was separately authorized on December 12, 2026; its engineering and product-owner review statuses are recorded in the DP-03.4 acceptance documentation.
 
 ## Phase 4 structure
 - 4.0 Scrapbook asset preparation — completed by the campaign owner.
@@ -149,4 +149,15 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 ### DP-03.3 certification update
 - On December 11, 2026, the product owner accepted VR-001 through VR-009, including desktop, mobile and physical-device review.
 - Keyboard focus and scroll preservation were corrected after explicit authorization and verified in the targeted directory regression. Production Identity Mark artwork verification is deferred to DP-03.7 and DP-03.8.
-- Final certification remains conditional on the repository checkpoint and hosted regression and deployment verification. DP-03.4 requires separate authorization.
+- Final certification was conditional on the repository checkpoint and hosted regression and deployment verification at that checkpoint; the separate DP-03.4 authorization was subsequently supplied.
+
+## DP-03.4 Personal File navigation
+- Engineering implementation is complete: data-driven Personal File retrieval, validation, section navigation, responsive state preservation, Back restoration and accessible content boundaries extend the existing Personal Archives shell.
+- DP-03.4 section presentation is explicitly provisional; full dossier and optional-section renderers remain deferred to DP-03.5 and DP-03.6.
+- Preservation-safe local regression passed with 132 unit tests and 392 Playwright tests, 202 configured skips and zero failures. On December 13, 2026, the product owner confirmed all five manual criteria DP034-AC-046 through DP034-AC-050 complete using synthetic placeholder records; all 50 DP-03.4 criteria are satisfied. No visual baselines were regenerated or accepted.
+- CWN-KI-001 is open as an accepted non-blocking hosted Desktop WebKit reliability risk, separate from the corrected Scrapbook synchronization defect.
+
+## DP-03.9 Personal Archives consolidated acceptance
+- DP-03.9 remains the consolidated acceptance phase for the completed Personal Archives experience.
+- The five DP-03.4 manual criteria were accepted on December 13, 2026, and are not deferred to DP-03.9.
+- DP-03.5 and DP-03.6 content renderers and DP-05 screen effects remain separately scoped and require their own authorization.

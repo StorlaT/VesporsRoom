@@ -136,3 +136,15 @@ The scrapbook photograph viewer is a reusable implementation pattern but not nec
 
 ## Privacy
 No Personal Archives record or hidden property may contain intentionally withheld values. Public data is not private by implementation. Publication controls directory visibility only.
+
+## DP-03.4 Personal File navigation
+- `PersonalArchivesController` remains the single navigation-state owner. It validates the published index entry before fetching the referenced individual file, sets `personal-dossier` as the default section, validates the record, and retains directory scroll/focus context for Back.
+- Directory loading remains index-only. Selecting a published character retrieves only that character's record and reuses `validatePersonalFile()` plus selected-record integrity validation; the application does not substitute index metadata for invalid record identity.
+- `DatapadApp` renders the Personal File inside the existing Datapad shell. The shared header, persistent System Activity element, footer Back control, hardware Home lifecycle and Digital Reconstruction Engine remain shared.
+- The identity header uses validated record data and the existing Identity Mark fallback. A broken image is replaced locally; optional nameplate artwork remains optional.
+- One selected-section content host is populated by the section preview contract. DP-03.4 renders only status and a clearly marked temporary navigation preview; the full Personal Dossier and optional section renderers belong to DP-03.5/DP-03.6.
+- Desktop and landscape render enabled sections in an independently scrollable sidebar. Portrait exposes the same ordered enabled sections through a labelled native selector. Both controls update the same controller-owned section state.
+- On responsive representation changes, the last focused section and control type are retained so focus can move to the corresponding visible control without refetching the record. Portrait System Activity geometry is measured against the shared header and re-synchronized when its dimensions change, including enlarged text.
+- Portrait Personal File content can scroll vertically when text enlargement makes the identity and section host exceed the available screen safe area; section content remains independently scrollable.
+- Missing, unknown, withheld, confirmed-none, not-applicable and incomplete states remain distinct. A withheld status may be named but its undisclosed value is never rendered.
+- `visual-candidates/dp034-personal-file/` and `ci-artifacts/serve-dp034-review.cjs` are development-only. The review server serves a bounded runtime/gallery allowlist and synthetic Personal Archives responses; it does not change production data or the Pages allowlist.

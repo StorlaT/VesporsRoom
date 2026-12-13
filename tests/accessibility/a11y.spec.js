@@ -87,3 +87,38 @@ test('DP-033-A11Y populated Character Directory has no Axe violations', async ({
   const results = await runAxe(page);
   expect(results.violations).toEqual([]);
 });
+
+test('DP-034-A11Y Personal File navigation is named and has no Axe violations', async ({ page }, testInfo) => {
+  await page.route('**/data/characters.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp034-directory.json',
+    contentType: 'application/json'
+  }));
+  await page.route('**/data/characters/ember-test.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp034-ember-test.json',
+    contentType: 'application/json'
+  }));
+
+  await page.goto('/');
+  if (testInfo.project.name.includes('Mobile')) {
+    await page.locator('.mobile-header__menu-toggle').click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: 'Datapad' }).click();
+  } else {
+    await page.locator('[data-hotspot-id="datapad"]').click();
+  }
+  await page.locator('.datapad__control').click();
+  await page.getByRole('button', { name: 'Personal Archives' }).click();
+  await page.getByRole('button', { name: 'Ember Test' }).click();
+  await expect(page.getByRole('heading', { name: 'Ember Test' })).toBeVisible();
+  const portrait = await page.evaluate(() => matchMedia(
+    '(max-width: 1023px) and (orientation: portrait), (max-height: 599px) and (orientation: portrait)'
+  ).matches);
+  if (portrait) {
+    await expect(page.getByRole('combobox', { name: 'Personal File section' })).toHaveValue('personal-dossier');
+  } else {
+    await expect(page.getByRole('navigation', { name: 'Personal File sections' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Personal Dossier' })).toHaveAttribute('aria-current', 'page');
+  }
+
+  const results = await runAxe(page);
+  expect(results.violations).toEqual([]);
+});

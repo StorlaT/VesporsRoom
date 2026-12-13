@@ -141,4 +141,17 @@ No comprehensive redesign review is requested. VR-AC-033 and VR-AC-034 remain pe
 
 The local browser suite does not replace the required physical-device acceptance. No claim is made that the former URL redirects.
 
-No DP-03.4 work has started. No application, campaign data, artwork, layout, interaction, accessibility behavior, animation timing, test timeout, retry, browser project, skip condition or visual tolerance was changed.
+At the completed VR-01 migration checkpoint, DP-03.4 work had not started. The migration made no application, campaign data, artwork, layout, interaction, accessibility, animation timing, test timeout, retry, browser project, skip-condition or visual-tolerance changes.
+
+## DP-03.4 administrative reconciliation — December 12, 2026
+
+The product owner accepted the VR-01 migration engineering outcome. They reported not witnessing the intermittent Scrapbook issue on their Windows PC, MacBook or physical phone and accepted CWN-KI-001 as an open, non-blocking hosted regression reliability risk. These observations and risk acceptance do not establish that the hosted failure is test-only or determine its root cause.
+
+- The successful migration-checkpoint hosted regression remains workflow `49030988299` on exact SHA `01048f75781b8f8d1cc01ae983e9f94f37a76628`; the successful Pages deployment remains run `49030988379`.
+- The latest documentation-only hosted regression failure is workflow `49034317609`. Preserve its functional diagnostic artifact `16642382899` and combined artifact `16643396155`; do not rerun the workflow to obtain a pass.
+- The accepted issue remains limited to intermittent Hosted Desktop WebKit reliability for `REQ-SCRAPBOOK-102` and `REQ-SCRAPBOOK-103`. Confirmed production impact: none observed; root cause: undetermined.
+- The corrected DP-03.3-CERT-R3 page-turn synchronization defect is distinct from the remaining hosted reliability risk.
+- Product-owner checks `VR-AC-033` and `VR-AC-034` remain pending. No individual checklist item is claimed complete without explicit confirmation.
+- This administrative reconciliation is included in the DP-03.4 development checkpoint; no separate documentation-only push or Scrapbook remediation is initiated.
+
+The migration checkpoint fingerprint and historical hosted/deployment evidence above remain unchanged.

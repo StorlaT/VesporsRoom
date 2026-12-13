@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "ember-test",
+  "displayName": "Ember Test",
+  "artwork": {},
+  "identity": {
+    "name": { "status": "available", "value": "Ember Test" },
+    "aliases": { "status": "missing" },
+    "age": { "status": "unknown" },
+    "pronouns": { "status": "available", "value": "they/them" },
+    "occupation": { "status": "available", "value": "Synthetic Coordinator" },
+    "profileSummary": { "status": "incomplete", "value": ["Synthetic fixture only."] }
+  },
+  "sections": {
+    "personal-dossier": { "enabled": true },
+    "personal-history": { "enabled": true },
+    "competencies": { "enabled": true },
+    "augmentations": { "enabled": true },
+    "equipment": { "enabled": true },
+    "connections": { "enabled": true },
+    "personal-notes": { "enabled": true },
+    "photographs": { "enabled": true }
+  },
+  "sectionContent": {
+    "personal-dossier": {},
+    "personal-history": {
+      "narrative": { "status": "available", "value": ["Synthetic narrative for validation only."] },
+      "events": { "status": "missing" }
+    },
+    "competencies": { "status": "available", "value": [] },
+    "augmentations": { "status": "none" },
+    "equipment": { "status": "missing" },
+    "connections": { "status": "withheld" },
+    "personal-notes": { "status": "unknown" },
+    "photographs": { "status": "not-applicable" }
+  }
+}

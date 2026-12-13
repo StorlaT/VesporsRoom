@@ -67,6 +67,7 @@ export class DatapadShell {
         this.orientationMedia = window.matchMedia('(orientation: portrait)');
         this.handleOrientationChange = () => {
             shell.dataset.orientation = this.orientationMedia.matches ? 'portrait' : 'landscape';
+            this.app.handleResize();
         };
         this.handleOrientationChange();
         this.orientationMedia.addEventListener('change', this.handleOrientationChange);
@@ -147,7 +148,7 @@ export class DatapadShell {
     }
 
     handleResize() {
-        this.app.reconstruction?.refreshGeometry?.();
+        this.app.handleResize();
     }
 
     reset() {

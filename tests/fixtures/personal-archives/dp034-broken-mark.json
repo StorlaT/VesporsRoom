@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "broken-mark",
+  "displayName": "Broken Mark Fixture",
+  "artwork": {
+    "identityMark": "assets/datapad/characters/dp034-broken-mark/missing.webp"
+  },
+  "identity": {
+    "name": { "status": "available", "value": "Broken Mark Fixture" },
+    "pronouns": { "status": "unknown" },
+    "occupation": { "status": "withheld" },
+    "profileSummary": { "status": "missing" }
+  },
+  "sections": {
+    "personal-dossier": { "enabled": true },
+    "personal-history": { "enabled": true },
+    "equipment": { "enabled": true }
+  },
+  "sectionContent": {
+    "personal-dossier": {},
+    "personal-history": {
+      "narrative": { "status": "missing" },
+      "events": { "status": "missing" }
+    },
+    "equipment": { "status": "missing" }
+  }
+}

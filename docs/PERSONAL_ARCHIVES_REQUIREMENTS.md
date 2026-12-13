@@ -139,3 +139,18 @@ All directory entries, back navigation, subsection navigation, dropdown controls
 - Directory selection establishes character selection intent only; Personal File navigation is deferred.
 - While selection leaves the directory in place, preserve the activated row's keyboard focus and the content scroll position.
 - Desktop, landscape and portrait remain within the existing shared shell and independently scrollable content area.
+
+## DP-03.4 Personal File navigation and responsive architecture
+1. Selecting an enabled published directory entry opens only its referenced individual record. Directory rendering does not retrieve individual records.
+2. The existing structural and selected-record integrity validators remain authoritative. Invalid, unavailable, mismatched and stale records cannot become a successful Personal File.
+3. Personal Dossier is selected by default. Optional section controls follow the established order and validated enabled-section configuration.
+4. One Personal Archives state owner holds the current location, selected character and section, retrieval status, error and directory return context.
+5. The Personal File reuses the Datapad application shell, shared header, persistent System Activity, footer Back control and Digital Reconstruction lifecycle.
+6. A reusable identity header presents the validated record name and supported occupation/nameplate data; unavailable Identity Marks use the established neutral fallback.
+7. Desktop and mobile landscape use a sidebar and selected-section content host. Portrait uses an accessible native section selector. Responsive changes preserve record, section, fetch and navigation state and restore focus when navigation controls change.
+8. Navigation and content remain contained and independently scrollable as needed. Text scaling must not hide the section controls or cause horizontal page overflow.
+9. DP-03.4 section content is a neutral, clearly provisional navigation preview. Complete Personal Dossier and optional-section renderers remain deferred to DP-03.5 and DP-03.6.
+10. Synthetic development fixtures and the local review server remain outside production data and the Pages deployment allowlist. Production `data/characters.json` remains empty.
+11. Hardware Home, Viewer dismissal, reduced motion, presentation timing and all protected Scrapbook, housing, artwork and shell behavior remain unchanged.
+
+The DP-03.4 engineering and product-owner acceptance registers are maintained separately in `PERSONAL_ARCHIVES_DP034_ACCEPTANCE.md`. Product-owner visual and physical-device criteria are not inferred from automated tests.

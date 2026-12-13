@@ -502,25 +502,48 @@ test('DP-033-102 all-unpublished directory resolves to the approved empty state'
   await expect(page.locator('.personal-archives__directory-row')).toHaveCount(0);
 });
 
-test('DP-033-103 complete directory row supports keyboard selection without opening a Personal File', async ({ page }, testInfo) => {
+test('DP-034-102 complete directory row opens a Personal File and Back restores focus and scroll', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name.includes('Mobile'), 'Desktop directory scenario');
+  const directory = {
+    schemaVersion: 1,
+    characters: [
+      { id: 'archive-alpha', displayName: 'Archive Alpha Ω', personalFile: 'data/characters/archive-alpha.json', published: true, displayOrder: 1 },
+      ...Array.from({ length: 11 }, (_, index) => ({
+        id: `archive-${index + 2}`,
+        displayName: `Archive ${index + 2}`,
+        personalFile: `data/characters/archive-${index + 2}.json`,
+        published: true,
+        displayOrder: index + 2
+      }))
+    ]
+  };
   await page.route('**/data/characters.json', (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify({
-      schemaVersion: 1,
-      characters: [
-        { id: 'archive-alpha', displayName: 'Archive Alpha Ω', personalFile: 'data/characters/archive-alpha.json', published: true, displayOrder: 1 },
-        ...Array.from({ length: 11 }, (_, index) => ({
-          id: `archive-${index + 2}`,
-          displayName: `Archive ${index + 2}`,
-          personalFile: `data/characters/archive-${index + 2}.json`,
-          published: true,
-          displayOrder: index + 2
-        }))
-      ]
-    })
+    body: JSON.stringify(directory)
   }));
+  await page.route('**/data/characters/*.json', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').pop().replace(/\.json$/, '');
+    const character = directory.characters.find((entry) => entry.id === id);
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        schemaVersion: 1,
+        id,
+        displayName: character.displayName,
+        artwork: {},
+        identity: {
+          name: { status: 'available', value: character.displayName },
+          pronouns: { status: 'missing' },
+          occupation: { status: 'unknown' },
+          profileSummary: { status: 'missing' }
+        },
+        sections: { 'personal-dossier': { enabled: true } },
+        sectionContent: { 'personal-dossier': {} }
+      })
+    });
+  });
 
   await openDesktopDatapad(page);
   await page.locator('.datapad__control').click();
@@ -530,20 +553,28 @@ test('DP-033-103 complete directory row supports keyboard selection without open
   await row.focus();
   await expect(row).toBeFocused();
   await row.press('Enter');
-  await expect(row).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Archive Alpha Ω' })).toBeVisible();
+  const back = page.getByRole('button', { name: 'Back to Character Directory' });
+  await back.focus();
+  await back.press('Enter');
   await expect(row).toBeFocused();
   await page.keyboard.press('Tab');
   const nextRow = page.getByRole('button', { name: 'Archive 2', exact: true });
   await expect(nextRow).toBeFocused();
   await nextRow.press('Space');
+  await expect(page.getByRole('heading', { name: 'Archive 2' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Character Directory' }).click();
   await expect(nextRow).toBeFocused();
 
   const lastRow = page.getByRole('button', { name: 'Archive 12', exact: true });
   await lastRow.focus();
   const content = page.locator('.personal-archives__content');
+  await content.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   const scrollBefore = await content.evaluate((element) => element.scrollTop);
   expect(scrollBefore).toBeGreaterThan(0);
   await lastRow.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Archive 12' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to Character Directory' }).click();
   await expect(lastRow).toBeFocused();
   await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBe(scrollBefore);
   await expect(page.getByText('CHARACTER DIRECTORY', { exact: true })).toBeVisible();

@@ -147,7 +147,18 @@ Application shell, directory rendering, Personal File rendering, subsection navi
 
 ## DP-03.3 certification reconciliation
 - The product owner approved VR-001 through VR-009 on December 11, 2026; the pending statements in the preceding historical sections describe the earlier engineering reports.
-- Authorized focus remediation records selection without replacing the unchanged directory. Enter, Space, subsequent Tab navigation and scroll preservation pass targeted testing.
+- At the DP-03.3 checkpoint, authorized focus remediation recorded selection intent without replacing the directory and preserved Enter/Space focus, subsequent Tab navigation and scroll. DP-03.4 now opens the selected Personal File and verifies Back restores directory focus and scroll.
 - The standalone unit suite passed 115 tests with exit code 0; a focused six-project directory and populated-directory Axe run passed 26 tests with 10 configured skips.
 - The Pages artifact is now designed to exclude fixtures and review tools using an explicit production-path allowlist. Hosted deployment verification is pending.
 - Production Identity Mark artwork verification is deferred to DP-03.7 and DP-03.8; Personal Files remain out of scope.
+
+## DP-03.4 Personal File navigation — engineering completion
+- Published-character selection retrieves and validates only the referenced individual record. Controller-owned state selects Personal Dossier by default and stores directory scroll/focus context for Back.
+- The Personal File uses the shared Datapad shell, identity header, ordered data-driven section navigation, selected-section host, System Activity and Digital Reconstruction lifecycle. Section content remains a labelled provisional preview; complete content renderers are deferred.
+- Desktop/landscape sidebar and portrait selector preserve selected character, section and record state. Focus transfers between visible control types on orientation changes; portrait enlarged-text layout scrolls vertically and keeps the selected-section host reachable.
+- Synthetic-only fixtures cover multiple published records, optional-section states, withheld values, a long Unicode name, unavailable/broken artwork, unpublished entries, invalid data and retrieval failures.
+- The local review gallery and bounded physical-device review server are in `visual-candidates/dp034-personal-file/` and `ci-artifacts/serve-dp034-review.cjs`; both remain excluded from GitHub Pages.
+- Preservation-safe full local regression passed: 132 unit tests; 392 Playwright tests passed, 202 configured skips, zero failures across the configured projects. The screenshot candidate generator was excluded to avoid overwriting existing review evidence.
+- On December 13, 2026, the product owner confirmed DP034-AC-046 through DP034-AC-050 complete using synthetic placeholder records. All 50 DP-03.4 acceptance criteria are satisfied; the synthetic data is expected and is not an acceptance limitation.
+- Detailed suite reconciliation, source fingerprint and complete acceptance status are recorded in `PERSONAL_ARCHIVES_DP034_IMPLEMENTATION_REPORT.md` and `PERSONAL_ARCHIVES_DP034_ACCEPTANCE.md`.
+- No DP-03.4 manual checks are deferred to DP-03.9. DP-03.9 remains the consolidated acceptance phase for the completed Personal Archives experience. DP-03.5, DP-03.6, campaign record publication and new visual effects remain out of scope.
