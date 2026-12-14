@@ -161,3 +161,12 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 - DP-03.9 remains the consolidated acceptance phase for the completed Personal Archives experience.
 - The five DP-03.4 manual criteria were accepted on December 13, 2026, and are not deferred to DP-03.9.
 - DP-03.5 and DP-03.6 content renderers and DP-05 screen effects remain separately scoped and require their own authorization.
+
+## CI-03 CI/CD infrastructure modernization
+- CI-03.1 audit and architecture specification were completed and accepted.
+- CI-03.2 implementation separates ordinary regression from explicit visual capture, adds attempt-specific Pages artifact identity, and pins reviewed Node-24 action releases.
+- CI-03.2 has no commit, push or deployment. Local verification and source documentation are complete; hosted verification belongs to the next separately authorized CI-03.3 checkpoint.
+- DP034-TD-001, VR-TD-002 and VR-TD-003 implementation records are in the technical-debt and acceptance registers; hosted outcome verification is deferred to CI-03.3.
+- The successful owner-dispatched Pages verification of checkpoint `0117622a` completes DP-03.4 deployment certification. The earlier failed deployment and duplicate-artifact retry remain preserved; VR-TD-002 remains open.
+- CWN-KI-001 remains open as an accepted non-blocking risk outside CI-03 remediation.
+- DP-03.5 has not begun and remains separately gated.

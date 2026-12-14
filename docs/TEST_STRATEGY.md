@@ -56,11 +56,14 @@ npm run test:integration
 npm run test:a11y
 npm run test:responsive
 npm run test:visual
+npm run test:regression
 npm test
+npm run visual:capture
 npx playwright install --with-deps chromium firefox webkit
 ```
 
 The Playwright configuration starts Python's lightweight static HTTP server on port 4173 and stops or reuses it automatically.
+Ordinary regression and `npm test` exclude `tests/visual/candidates.spec.js`. `npm run test:visual` selects only visual smoke assertions. `npm run visual:capture` explicitly starts the candidate-only configuration for Desktop Chromium and Mobile Chromium and writes to an ignored unique directory beneath `visual-candidates/generated/`; it does not write over tracked historical candidates.
 
 ## Responsive coverage
 Desktop Chromium validates 1280×720, 1366×768, 1920×1080, 2560×1440, 3440×1440, 1024×768, 768×1024, 390×844 and 844×390. Boundary tests cover 1023×599, 1024×600 and 1024×599 behavior.
@@ -119,7 +122,7 @@ Feature: Static project foundation
 - The complete responsive matrix runs once in Desktop Chromium; Firefox and WebKit use representative responsive coverage.
 - Existing visual baseline tests skip all projects except their documented reference project until human-approved baselines exist.
 - Visual candidate tests run only in the representative Chromium or Mobile Chromium project identified by candidate type.
-- Microsoft Edge uses a local channel project and is not installed or executed by GitHub Actions Linux runners.
+- Microsoft Edge is configured as a browser project for local/channel execution. GitHub-hosted regression evidence must be reconciled against the actual runner log and project matrix; this documentation does not infer local or hosted coverage from emulation alone.
 
 ## Stage 7 geometry validation
 - The active apartment WebP is intrinsically 1670×942.

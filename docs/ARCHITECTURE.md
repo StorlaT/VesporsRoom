@@ -102,6 +102,8 @@ No authentication or secrets are implemented. All data deployed to GitHub Pages 
 - Node.js 24 and npm 11 are the supported local and GitHub Actions runtimes.
 - Playwright remains a development-only dependency.
 - GitHub Actions uses maintained checkout, setup-node and upload-artifact releases.
+- Ordinary regression excludes visual candidate writers; explicit candidate capture writes to ignored, uniquely identified directories.
+- Pages deployment uses an attempt-specific artifact name shared by upload and deploy actions, while retaining the existing single-job static packaging boundary.
 
 ## DP-01.2 apartment geometry stabilization
 - The committed apartment image was 1670×941; the current approved update is 1670×942.

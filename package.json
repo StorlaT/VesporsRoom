@@ -13,9 +13,11 @@
     "test:functional": "playwright test tests/functional",
     "test:integration": "playwright test tests/integration",
     "test:a11y": "playwright test tests/accessibility",
-    "test:visual": "playwright test tests/visual",
+    "test:visual": "playwright test tests/visual/visual.spec.js",
     "test:responsive": "playwright test tests/functional/responsive.spec.js",
-    "test": "npm run test:unit && playwright test"
+    "test:regression": "npm run test:unit && playwright test tests/functional tests/integration tests/accessibility tests/visual/visual.spec.js",
+    "test": "npm run test:regression",
+    "visual:capture": "node ci-artifacts/run-visual-capture.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

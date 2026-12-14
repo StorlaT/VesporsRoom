@@ -163,3 +163,4 @@ test-results/
 .playwright-mcp/
 coverage/
 *.trace.zip
+visual-candidates/generated/

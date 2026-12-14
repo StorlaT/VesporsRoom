@@ -99,8 +99,10 @@ npm run test:integration
 npm run test:a11y
 npm run test:responsive
 npm run test:visual
+npm run test:regression
 npm test
+npm run visual:capture
 npx playwright install --with-deps chromium firefox webkit
 ```
 
-Visual regression baselines require human approval. Testing dependencies are development-only; the Pages workflow copies static production files without compiling the application.
+`npm test` and `npm run test:regression` run unit and ordinary Playwright regression only. `test:visual` runs visual smoke checks; it does not include candidate capture or update baselines. `npm run visual:capture` explicitly generates review images beneath an ignored, uniquely identified `visual-candidates/generated/` directory. Visual regression baselines require separate human approval. Testing dependencies are development-only; the Pages workflow copies static production files without compiling the application.

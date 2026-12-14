@@ -4,6 +4,16 @@
 - Engineering acceptance: complete; preservation-safe local regression passed with 132 unit tests and 392 Playwright tests, 202 configured skips and zero failures.
 - Product-owner acceptance: all five manual criteria DP034-AC-046 through DP034-AC-050 passed on December 13, 2026, using synthetic placeholder records. No additional visual refinement was requested.
 - Scope: Personal File navigation and responsive architecture only. DP-03.5, DP-03.6 and campaign-data publication are excluded.
+- Repository checkpoint: commit `0117622a6181bd01d6cb5254aee0bcf1172c94b4` is pushed to `origin/main`; its 37-file source fingerprint is `b63c6aecf1123cfded0a9dc37aab5b6da655660c720d97ff30320eaec717515b`.
+- Hosted regression: the single regression workflow failed only on two accepted CWN-KI-001 Desktop WebKit Scrapbook cases. Pages deployment was later verified successfully from a separate owner-dispatched workflow; the earlier deployment failures and retry evidence remain recorded in the implementation report.
+
+## Checkpoint and hosted outcome
+
+- The 40-file checkpoint is committed and pushed; local `main` and `origin/main` align at `0117622a6181bd01d6cb5254aee0bcf1172c94b4`.
+- Hosted unit, integration, accessibility and visual suites passed with their configured skips. Functional completed with 346 passed, 186 skipped and two Desktop WebKit Scrapbook failures (`REQ-SCRAPBOOK-102` and `REQ-SCRAPBOOK-103`) within the accepted CWN-KI-001 scope. The genuine `/VesporsRoom/` integration passed 12/12 across the six browser projects.
+- Functional failure evidence and the combined report/visual artifact uploaded successfully. The regression workflow was not rerun and no Scrapbook remediation was initiated.
+- The original Pages workflow and its one authorized failed-job retry both failed during deployment. A subsequent owner-dispatched Pages run, [49179861507](https://github.com/StorlaT/VesporsRoom/actions/runs/49179861507), completed successfully for the same checkpoint and produced one `github-pages` artifact. GitHub recorded a successful deployment, and the live title, index, five changed Personal Archives JS/CSS files and production character directory were independently verified against the checkpoint. Synthetic fixtures, review tooling, diagnostics, documentation and development metadata remain excluded from the hosted site. The initial failure and duplicate-artifact retry evidence are preserved; the new dispatch verifies publication but does not remediate the rerun-safety debt.
+- All 50 DP-03.4 acceptance criteria, including the five product-owner-confirmed manual criteria, remain satisfied. The hosted outcomes do not alter the accepted manual criteria.
 
 ## Engineering acceptance register
 
@@ -104,6 +114,6 @@ The product owner confirmed the corresponding desktop, portrait, landscape, phys
 
 DP-03.9 remains the consolidated acceptance phase for the completed Personal Archives experience. The five DP-03.4 manual criteria above are complete and are not deferred to DP-03.9.
 
-## Proposed repository checkpoint inventory
+## Committed repository checkpoint inventory
 
-The proposed engineering checkpoint consists of the 37 source files in `PERSONAL_ARCHIVES_DP034_SOURCE_MANIFEST.txt`, the manifest itself, this acceptance register, and `PERSONAL_ARCHIVES_DP034_IMPLEMENTATION_REPORT.md` (40 files total). Pre-existing untracked diagnostic artifacts and DP-03.3 historical visual candidates are preserved but excluded from that proposed checkpoint. Nothing is staged or committed by this certification preparation.
+The checkpoint consists of the 37 source files listed in `PERSONAL_ARCHIVES_DP034_SOURCE_MANIFEST.txt`, the manifest itself, this acceptance register, and `PERSONAL_ARCHIVES_DP034_IMPLEMENTATION_REPORT.md` (40 committed files total). Pre-existing untracked diagnostic artifacts and DP-03.3 historical visual candidates remain preserved outside the checkpoint.

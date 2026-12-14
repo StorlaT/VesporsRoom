@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['**/tests/visual/candidates.spec.js'],
   outputDir: 'test-results',
   fullyParallel: false,
   workers: 1,
