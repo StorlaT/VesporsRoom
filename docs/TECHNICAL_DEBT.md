@@ -4,7 +4,7 @@ This register tracks deferred engineering work. Product risks remain in [KNOWN_I
 
 ## DP034-TD-001 — Visual candidate capture separation
 
-**Status:** Resolved — CI-03.2
+**Status:** Closed — CI-03.3
 
 **Scope:** CI-03; investigation and architecture only in CI-03.1.
 
@@ -12,16 +12,22 @@ Ordinary regression now excludes `tests/visual/candidates.spec.js`; `npm run tes
 
 ## VR-TD-002 — GitHub Pages deployment rerun safety
 
-**Status:** Resolved — CI-03.2
+**Status:** Closed — CI-03.3
 
-The one-job Pages workflow now uploads `github-pages-${{ github.run_id }}-${{ github.run_attempt }}` and passes the same name to `deploy-pages`. The authorized failed-job rerun of run `49145005867` remains historical evidence, while the subsequent fresh owner-dispatched run `49179861507` is preserved as a successful fresh deployment. Hosted rerun verification remains deferred to CI-03.3.
+The one-job Pages workflow uploads `github-pages-${{ github.run_id }}-${{ github.run_attempt }}` and passes the same name to `deploy-pages`. Initial attempt `49348411392` created `github-pages-49348411392-1`; the one authorized controlled rerun created `github-pages-49348411392-2`. Both deployments succeeded, no ambiguity occurred, and the first artifact remained preserved. Historical failed deployments `49145005867` and `49179861507` remain preserved.
 
 ## VR-TD-003 — GitHub Actions Node runtime modernization
 
-**Status:** Resolved — implementation complete; hosted warning verification deferred
+**Status:** Closed — CI-03.3
 
-The Pages workflow emitted a runner warning for `configure-pages@v5`, `deploy-pages@v4`, and the Pages artifact wrapper's nested `upload-artifact@v4.6.2`, which declare Node 20 and were forced to run on Node 24. Stable Node-24-compatible releases and exact commit pins are specified in [CI03_INFRASTRUCTURE_AUDIT.md](./CI03_INFRASTRUCTURE_AUDIT.md#github-actions-dependency-audit). CI-03.2 must revalidate upstream releases and confirm hosted logs after any upgrade. Separate `[DEP0040]` and `[DEP0169]` Node API warnings also need reassessment; their transitive owners are not established here.
+The upgraded Pages workflow executed both attempts without the previous Node.js 20 action-runtime warning. The six reviewed action references were pinned to Node-24-capable releases and executed successfully. No `[DEP0040]` or `[DEP0169]` warning appeared in the available Pages-run logs; if other runs expose them later, retain them as separate maintenance observations.
 
 ## Protected known issue
+
+## DP355-R3-001 — Adaptive fullscreen Datapad presentation
+
+**Status:** Deferred — Not authorized
+
+The approved portrait-first mobile policy treats adaptive fullscreen Datapad presentation as a future enhancement, not a functional defect or unresolved acceptance gap. It requires demonstrated user value, experience evidence and explicit product-owner authorization. Do not implement it, introduce orientation restrictions or add rotate-device prompts as part of DP-03.5-R2.
 
 `CWN-KI-001` remains **Open — Accepted Non-Blocking Risk** in [KNOWN_ISSUES.md](./KNOWN_ISSUES.md). It is not a CI-03 remediation item. No Scrapbook code, animation timing, assertions, retries, worker settings, or browser exclusions are changed by CI-03.1.

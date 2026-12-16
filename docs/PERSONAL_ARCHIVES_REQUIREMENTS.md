@@ -131,6 +131,24 @@ Excluded: live inventory, ammunition tracking, encumbrance, dice, combat mechani
 ## PA-REQ-013 Accessibility
 All directory entries, back navigation, subsection navigation, dropdown controls, loading states, status messages, portraits and photographs require semantic labels and keyboard support. Headers and content must remain reachable, scrollable and readable at zoom and increased text size. Reuse existing dialog containment and hardware semantics.
 
+## PA-REQ-014 Portrait-first responsive experience
+- Desktop landscape is the primary optimized desktop experience.
+- Tablet landscape and tablet portrait are supported experiences.
+- Mobile portrait is the primary optimized mobile experience.
+- Mobile landscape requires functional access to content and controls, independent scrolling, no unintended horizontal overflow, application-state preservation and existing accessibility behavior.
+- Mobile landscape is not required to provide desktop-equivalent density or composition.
+- Existing Datapad hardware, shell, navigation, reconstruction, accessibility and no-orientation-restart behavior remain authoritative.
+- Adaptive fullscreen Datapad presentation is deferred and requires explicit future authorization.
+
+## DP-03.5 Personal Dossier requirements
+1. Personal Dossier uses only validated `identity` and artwork fields from the selected Personal File.
+2. Name, aliases, age, partial date of birth, pronouns, height, heritage, occupation, specializations, affiliations, residence and profile summary are rendered through shared status semantics.
+3. Missing, incomplete, unknown, withheld, none and not-applicable values remain distinct and expose withheld values only as text status labels.
+4. Portrait presentation preserves source proportions, stable layout and meaningful fallback alternative text.
+5. Desktop/wide layouts place portrait and fields beside one another; portrait layouts place it above structured fields.
+6. Profile paragraphs and arbitrary character text are inserted safely and never interpreted as HTML.
+7. The renderer is reusable across characters and does not own retrieval or navigation state.
+
 ## DP-03.3 Character Directory requirements
 - Consume only the existing character index and do not retrieve individual Personal Files for directory rendering.
 - Filter published entries and preserve displayOrder; resolve equivalent ordering deterministically.

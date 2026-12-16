@@ -12,6 +12,11 @@ import {
   validateCrossRecordIntegrity,
   validateCharacterData
 } from '../../js/personal-archives-validator.js';
+import {
+  DOSSIER_STATUS_LABELS,
+  formatPartialDate,
+  formatDossierValue
+} from '../../js/personal-dossier-renderer.js';
 
 async function fixture(name) {
   const text = await readFile(new URL(`../fixtures/personal-archives/${name}`, import.meta.url), 'utf8');
@@ -325,4 +330,48 @@ test('DP-031-045 asset availability is optional structural verification', async 
   const halcyon = await fixture('partially-populated-personal-file.json');
   const result = validateCrossRecordIntegrity(directory, { 'ember-test': ember, 'halcyon-test': halcyon }, { assetExists: () => false });
   assert.ok(result.errors.some((error) => error.code === 'PA_MISSING_ARTWORK'));
+});
+
+test('DP-035-001 partial dates preserve supplied components without invented values', () => {
+  assert.equal(formatPartialDate({ year: 2096, month: 4 }), 'April 2096');
+  assert.equal(formatPartialDate({ year: 2096 }), '2096');
+  assert.equal(formatPartialDate({ month: 11, day: 8, year: 2085 }), 'November 8 2085');
+});
+
+test('DP-035-002 dossier values preserve status semantics and multiple values', () => {
+  assert.equal(formatDossierValue({ status: 'available', value: ['Alpha', 'Beta'] }), 'Alpha, Beta');
+  assert.equal(formatDossierValue({ status: 'available', value: { centimeters: 180 } }), '180 cm');
+  assert.equal(formatDossierValue({ status: 'incomplete', value: ['Partial'] }), 'Partial — DATA INCOMPLETE');
+  assert.equal(formatDossierValue({ status: 'incomplete' }), DOSSIER_STATUS_LABELS.incomplete);
+  assert.equal(formatDossierValue({ status: 'missing' }), 'INFORMATION MISSING');
+  assert.equal(formatDossierValue({ status: 'unknown' }), 'UNKNOWN');
+  assert.equal(formatDossierValue({ status: 'withheld' }), 'WITHHELD');
+  assert.equal(formatDossierValue({ status: 'none' }), 'NONE');
+  assert.equal(formatDossierValue({ status: 'not-applicable' }), 'NOT APPLICABLE');
+});
+
+test('DP035-R1-001 representative synthetic dossier remains valid', async () => {
+  const directory = await fixture('dp035-r1-directory.json');
+  const record = await fixture('dp035-r1-mara-kestrel.json');
+  assert.equal(validateDirectory(directory).valid, true);
+  assert.equal(validatePersonalFile(record).valid, true);
+  assert.equal(record.artwork.portrait, 'assets/datapad/characters/vespor/portrait.webp');
+  assert.equal(record.identity.specializations.value.length, 3);
+  assert.equal(record.identity.affiliations.value.length, 3);
+  assert.equal(record.profileSummary.value.length, 3);
+});
+
+test('DP035-R2-001 structured collection ordering remains intact', async () => {
+  const record = await fixture('dp035-r1-mara-kestrel.json');
+  assert.deepEqual(record.identity.specializations.value, [
+    'Dead-drop navigation',
+    'Encrypted manifest recovery',
+    'Urban counter-surveillance'
+  ]);
+  assert.deepEqual(record.identity.affiliations.value, [
+    'Meridian Night Exchange',
+    'Independent Courier Guild',
+    'Kiteglass Signal Collective'
+  ]);
+  assert.deepEqual(record.identity.aliases.value, ['Kestrel', 'Night Ledger']);
 });

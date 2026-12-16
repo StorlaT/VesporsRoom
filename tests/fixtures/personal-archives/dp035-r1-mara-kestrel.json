@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "mara-kestrel",
+  "displayName": "Mara Kestrel",
+  "artwork": {
+    "portrait": "assets/datapad/characters/vespor/portrait.webp"
+  },
+  "identity": {
+    "name": { "status": "available", "value": "Mara Kestrel" },
+    "aliases": { "status": "available", "value": ["Kestrel", "Night Ledger"] },
+    "age": { "status": "available", "value": 31 },
+    "dateOfBirth": { "status": "available", "value": { "year": 2094, "month": 3, "day": 17 } },
+    "pronouns": { "status": "available", "value": "she/her" },
+    "height": { "status": "available", "value": { "centimeters": 168 } },
+    "heritage": { "status": "available", "value": "Meridian coastal lineage" },
+    "occupation": { "status": "available", "value": "Counter-intrusion courier" },
+    "specializations": { "status": "available", "value": ["Dead-drop navigation", "Encrypted manifest recovery", "Urban counter-surveillance"] },
+    "affiliations": { "status": "available", "value": ["Meridian Night Exchange", "Independent Courier Guild", "Kiteglass Signal Collective"] },
+    "residence": { "status": "available", "value": "Ward 7 low-rise corridor" },
+    "profileSummary": { "status": "available", "value": ["Mara Kestrel moves between the neon commercial tiers and the older residential wards carrying information that most clients prefer to leave unrecorded.", "Her routes are built around repeatable timing, quiet observation and the ability to recognize when an ordinary transaction has become a trap.", "Those who work with her describe a patient courier with exact recall; those who oppose her often learn too late that she never arrives without a second exit."] }
+  },
+  "profileSummary": { "status": "available", "value": ["Mara Kestrel moves between the neon commercial tiers and the older residential wards carrying information that most clients prefer to leave unrecorded.", "Her routes are built around repeatable timing, quiet observation and the ability to recognize when an ordinary transaction has become a trap.", "Those who work with her describe a patient courier with exact recall; those who oppose her often learn too late that she never arrives without a second exit."] },
+  "sections": {
+    "personal-dossier": { "enabled": true },
+    "personal-history": { "enabled": true },
+    "competencies": { "enabled": true }
+  },
+  "sectionContent": {
+    "personal-dossier": {},
+    "personal-history": { "narrative": { "status": "available", "value": ["Synthetic review profile."] }, "events": { "status": "missing" } },
+    "competencies": { "status": "available", "value": [] }
+  }
+}

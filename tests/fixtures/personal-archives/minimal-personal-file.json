@@ -9,6 +9,7 @@
     "occupation": { "status": "unknown" },
     "profileSummary": { "status": "available", "value": ["Synthetic test profile."] }
   },
+  "profileSummary": { "status": "available", "value": ["Synthetic test profile."] },
   "sections": {
     "personal-dossier": { "enabled": true }
   },

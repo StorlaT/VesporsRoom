@@ -30,6 +30,60 @@ async function openSyntheticRecord(page, characterName = 'Ember Test') {
   await expect(page.getByRole('heading', { name: characterName })).toBeVisible();
 }
 
+async function expectStructuredLists(page) {
+  const collectionLists = page.locator('.personal-dossier__collection-list');
+  await expect(collectionLists).toHaveCount(2);
+  await expect(collectionLists.nth(0).locator('li')).toHaveCount(3);
+  await expect(collectionLists.nth(1).locator('li')).toHaveCount(3);
+  await expect(collectionLists.nth(0)).toHaveAttribute('role', 'list');
+  await expect(collectionLists.nth(1)).toHaveAttribute('role', 'list');
+  await expect(page.getByRole('listitem')).toHaveCount(6);
+
+  const styles = await page.evaluate(() => {
+    const list = document.querySelector('.personal-dossier__collection-list');
+    const item = list.querySelector('li');
+    const nextItem = item.nextElementSibling;
+    const marker = getComputedStyle(item, '::before');
+    const itemStyle = getComputedStyle(item);
+    const fieldStyle = getComputedStyle(item.closest('.personal-dossier__field-value'));
+    return {
+      listTag: list.tagName,
+      itemTag: item.tagName,
+      markerColor: marker.backgroundColor,
+      markerWidth: marker.width,
+      markerHeight: marker.height,
+      markerPosition: marker.position,
+      markerLeft: marker.left,
+      markerBorderRadius: marker.borderRadius,
+      itemIndent: itemStyle.paddingInlineStart,
+      itemOverflowWrap: itemStyle.overflowWrap,
+      itemSpacing: parseFloat(getComputedStyle(nextItem).marginTop),
+      itemFontSize: itemStyle.fontSize,
+      fieldFontSize: fieldStyle.fontSize,
+      itemLineHeight: itemStyle.lineHeight,
+      fieldLineHeight: fieldStyle.lineHeight,
+      itemFontFamily: itemStyle.fontFamily,
+      fieldFontFamily: fieldStyle.fontFamily,
+      listClass: list.className
+    };
+  });
+  expect(styles.listTag).toBe('UL');
+  expect(styles.itemTag).toBe('LI');
+  expect(styles.markerColor).toBe('rgb(79, 145, 161)');
+  expect(styles.markerWidth).toBe('4px');
+  expect(styles.markerHeight).toBe('4px');
+  expect(styles.markerPosition).toBe('absolute');
+  expect(styles.markerLeft).toBe('0px');
+  expect(styles.markerBorderRadius).toBe('0px');
+  expect(styles.itemIndent).toBe('12px');
+  expect(styles.itemOverflowWrap).toBe('anywhere');
+  expect(styles.itemSpacing).toBeCloseTo(2.88, 1);
+  expect(styles.itemFontSize).toBe(styles.fieldFontSize);
+  expect(styles.itemLineHeight).toBe(styles.fieldLineHeight);
+  expect(styles.itemFontFamily).toBe(styles.fieldFontFamily);
+  expect(styles.listClass.split(' ')).toContain('datapad-structured-list');
+}
+
 async function installDeferredRecordResponse(page) {
   await page.addInitScript(() => {
     const nativeFetch = window.fetch.bind(window);
@@ -53,6 +107,7 @@ async function installDeferredRecordResponse(page) {
                   occupation: { status: 'unknown' },
                   profileSummary: { status: 'missing' }
                 },
+                profileSummary: { status: 'missing' },
                 sections: { 'personal-dossier': { enabled: true } },
                 sectionContent: { 'personal-dossier': {} }
               })
@@ -100,7 +155,10 @@ test('DP-034-101 published selection retrieves one record and supports section/b
 
   await expect(page.locator('.personal-archives__section-button[aria-current="page"]'))
     .toHaveText('Personal Dossier');
-  await expect(page.getByText(/Temporary DP-03\.4 navigation preview/)).toBeVisible();
+  await expect(page.getByText(/Ember, The Quiet Signal/)).toBeVisible();
+  await expect(page.getByText(/April 2096 — DATA INCOMPLETE/)).toBeVisible();
+  await expect(page.getByText('180 cm', { exact: true })).toBeVisible();
+  await expect(page.getByText('WITHHELD', { exact: true }).first()).toBeVisible();
   expect(fileRequests).toEqual(['/data/characters/ember-test.json']);
 
   await page.getByRole('button', { name: 'Personal History' }).click();
@@ -253,6 +311,7 @@ test('DP-034-020 through DP-034-022 Back restores a scrolled directory and switc
           occupation: { status: 'unknown' },
           profileSummary: { status: 'missing' }
         },
+        profileSummary: { status: 'missing' },
         sections: { 'personal-dossier': { enabled: true } },
         sectionContent: { 'personal-dossier': {} }
       })
@@ -390,7 +449,7 @@ test('DP-034-003 and DP-034-007 broken Identity Mark falls back and character sw
   await page.getByRole('button', { name: 'Broken Mark Fixture' }).click();
   await expect(page.getByRole('heading', { name: 'Broken Mark Fixture' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Broken Mark Fixture Identity Mark fallback' })).toBeVisible();
-  await expect(page.getByText('WITHHELD', { exact: true })).toBeVisible();
+  await expect(page.getByText('WITHHELD', { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Synthetic.*secret/i)).toHaveCount(0);
   await expect(page.locator('.personal-archives__section-button')).toHaveCount(3);
 
@@ -399,7 +458,162 @@ test('DP-034-003 and DP-034-007 broken Identity Mark falls back and character sw
   await expect(page.getByRole('heading', { name: 'A Very Long Synthetic Character Ω' })).toBeVisible();
   await expect(page.locator('.personal-archives__section-button')).toHaveCount(1);
   await expect(page.getByText('WITHHELD', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('UNKNOWN', { exact: true })).toBeVisible();
+  await expect(page.getByText('UNKNOWN', { exact: true }).first()).toBeVisible();
+});
+
+test('DP-035-101 dossier renders complete and alternate records responsively', async ({ page }, testInfo) => {
+  test.skip(!['Desktop Chromium', 'Mobile Chromium', 'Desktop WebKit', 'Mobile WebKit'].includes(testInfo.project.name), 'Representative dossier viewport scenario');
+  await routeFixture(page, '**/data/characters.json', directoryFixture);
+  await routeFixture(page, '**/data/characters/ember-test.json', 'tests/fixtures/personal-archives/dp034-ember-test.json');
+  await routeFixture(page, '**/data/characters/archive-alpha.json', 'tests/fixtures/personal-archives/dp034-archive-alpha.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page);
+  await expect(page.getByRole('img', { name: 'Ember Test portrait unavailable' })).toBeVisible();
+  await expect(page.getByText(/Ember, The Quiet Signal/)).toBeVisible();
+  await expect(page.getByText(/April 2096 — DATA INCOMPLETE/)).toBeVisible();
+  await expect(page.getByText('180 cm', { exact: true })).toBeVisible();
+  await expect(page.getByText('Synthetic fixture only.', { exact: true })).toBeVisible();
+  await expect(page.getByText('DATA INCOMPLETE', { exact: true })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const portrait = await page.locator('.personal-dossier__portrait').boundingBox();
+  const fields = await page.locator('.personal-dossier__fields').boundingBox();
+  expect(portrait).not.toBeNull();
+  expect(fields).not.toBeNull();
+  expect(fields.y).toBeGreaterThan(portrait.y);
+  expect(await page.locator('.personal-archives__content').evaluate((element) => (
+    element.scrollWidth <= element.clientWidth
+  ))).toBe(true);
+
+  await page.getByRole('button', { name: 'Back to Character Directory' }).click();
+  await openSyntheticRecord(page, 'A Very Long Synthetic Character Ω');
+  await expect(page.getByText('November 8 2085', { exact: true })).toBeVisible();
+  await expect(page.getByText('NOT APPLICABLE', { exact: true })).toBeVisible();
+});
+
+test('DP-035-102 broken portrait falls back without horizontal overflow', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Representative portrait fallback scenario');
+  await routeFixture(page, '**/data/characters.json', directoryFixture);
+  await routeFixture(page, '**/data/characters/ember-test.json', 'tests/fixtures/personal-archives/dp034-ember-test.json');
+  await page.route('**/assets/datapad/characters/ember-test/portrait.webp', (route) => route.fulfill({
+    status: 404,
+    body: ''
+  }));
+
+  await openArchives(page);
+  await openSyntheticRecord(page);
+  await page.evaluate(() => {
+    const record = document.querySelector('[data-character-id]');
+    const portrait = record?.querySelector('.personal-dossier__portrait');
+    if (portrait) portrait.dataset.brokenPortraitTest = 'ready';
+  });
+  await expect(page.getByRole('img', { name: 'Ember Test portrait unavailable' })).toBeVisible();
+  expect(await page.locator('.personal-archives__section-content').evaluate((element) => (
+    element.scrollWidth <= element.clientWidth
+  ))).toBe(true);
+});
+
+test('DP035-R1-002 shared Datapad scrollbar tokens and scroll regions remain reusable', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Deterministic native CSS token scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(page, '**/data/characters/mara-kestrel.json', 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+
+  const scrollStyles = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const content = getComputedStyle(document.querySelector('.personal-archives__section-content'));
+    return {
+      track: root.getPropertyValue('--datapad-scrollbar-track').trim(),
+      thumb: root.getPropertyValue('--datapad-scrollbar-thumb').trim(),
+      width: root.getPropertyValue('--datapad-scrollbar-width').trim(),
+      overflowX: content.overflowX,
+      overflowY: content.overflowY,
+      keyboardFocusable: document.querySelector('.personal-archives__section-content').tabIndex === 0
+    };
+  });
+  expect(scrollStyles.track).toBe('#02070d');
+  expect(scrollStyles.thumb).toBe('#4f91a1');
+  expect(scrollStyles.width).toBe('0.5rem');
+  expect(scrollStyles.overflowX).not.toBe('hidden');
+  expect(scrollStyles.overflowY).toBe('auto');
+  expect(scrollStyles.keyboardFocusable).toBe(true);
+
+  await page.locator('.personal-archives__section-content').evaluate((element) => {
+    for (let index = 0; index < 20; index += 1) {
+      const line = document.createElement('p');
+      line.textContent = `DP035-R1 scrollbar review line ${index + 1}`;
+      element.append(line);
+    }
+  });
+  await page.locator('.personal-archives__section-content').press('PageDown');
+  await expect(page.locator('.personal-archives__section-content')).toBeFocused();
+});
+
+test('DP035-R2-002 dossier typography, portrait size and collection lists remain contained', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Deterministic desktop dossier refinement scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(page, '**/data/characters/mara-kestrel.json', 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+
+  const styles = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const portrait = getComputedStyle(document.querySelector('.personal-dossier__portrait'));
+    const label = getComputedStyle(document.querySelector('.personal-dossier__field-label'));
+    const value = getComputedStyle(document.querySelector('.personal-dossier__field-value'));
+    const summaryTitle = getComputedStyle(document.querySelector('.personal-dossier__summary h5'));
+    const summaryBody = getComputedStyle(document.querySelector('.personal-dossier__summary p'));
+    return {
+      labelSize: label.fontSize,
+      valueSize: value.fontSize,
+      summaryTitleSize: summaryTitle.fontSize,
+      summaryBodySize: summaryBody.fontSize,
+      labelLineHeight: label.lineHeight,
+      valueLineHeight: value.lineHeight,
+      portraitWidth: portrait.width,
+      portraitTarget: root.getPropertyValue('--dossier-field-label-size').trim()
+    };
+  });
+  expect(parseFloat(styles.labelSize)).toBeCloseTo(12, 1);
+  expect(parseFloat(styles.valueSize)).toBeCloseTo(14, 1);
+  expect(parseFloat(styles.summaryTitleSize)).toBeCloseTo(12, 1);
+  expect(parseFloat(styles.summaryBodySize)).toBeCloseTo(14, 1);
+  expect(parseFloat(styles.portraitWidth)).toBeGreaterThanOrEqual(191);
+  expect(parseFloat(styles.portraitWidth)).toBeLessThanOrEqual(192);
+
+  await expectStructuredLists(page);
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const containment = await page.locator('.personal-archives__section-content').evaluate((element) => {
+    const offenders = Array.from(element.querySelectorAll('*'))
+      .filter((candidate) => candidate.getBoundingClientRect().right > element.getBoundingClientRect().right + 1)
+      .map((candidate) => ({
+        className: candidate.className,
+        width: candidate.getBoundingClientRect().width,
+        right: candidate.getBoundingClientRect().right
+      }))
+      .slice(0, 8);
+    return {
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+      offenders
+    };
+  });
+  expect(containment.offenders, JSON.stringify(containment)).toHaveLength(0);
+});
+
+test('DP035-R2.1 structured-list presentation remains accessible on mobile portrait', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Mobile portrait structured-list scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(page, '**/data/characters/mara-kestrel.json', 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+  await expectStructuredLists(page);
 });
 
 test('DP-034-033 touch selection opens the selected Personal File', async ({ page }, testInfo) => {

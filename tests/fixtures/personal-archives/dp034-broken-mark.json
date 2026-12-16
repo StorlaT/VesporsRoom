@@ -7,10 +7,19 @@
   },
   "identity": {
     "name": { "status": "available", "value": "Broken Mark Fixture" },
+    "aliases": { "status": "missing" },
+    "age": { "status": "unknown" },
+    "dateOfBirth": { "status": "missing" },
     "pronouns": { "status": "unknown" },
+    "height": { "status": "unknown" },
+    "heritage": { "status": "missing" },
     "occupation": { "status": "withheld" },
+    "specializations": { "status": "none" },
+    "affiliations": { "status": "not-applicable" },
+    "residence": { "status": "withheld" },
     "profileSummary": { "status": "missing" }
   },
+  "profileSummary": { "status": "missing" },
   "sections": {
     "personal-dossier": { "enabled": true },
     "personal-history": { "enabled": true },

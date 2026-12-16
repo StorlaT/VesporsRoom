@@ -539,6 +539,7 @@ test('DP-034-102 complete directory row opens a Personal File and Back restores 
           occupation: { status: 'unknown' },
           profileSummary: { status: 'missing' }
         },
+        profileSummary: { status: 'missing' },
         sections: { 'personal-dossier': { enabled: true } },
         sectionContent: { 'personal-dossier': {} }
       })

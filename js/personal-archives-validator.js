@@ -286,6 +286,11 @@ export function validatePersonalFile(payload) {
   }
   validateIdentifier(payload.id, 'id', errors, payload.id);
   validateRequiredText(payload.displayName, 'displayName', errors, payload.id);
+  validateStatusEnvelope(payload.profileSummary, 'profileSummary', errors, payload.id, (value, path, resultErrors, id) => {
+    if (!Array.isArray(value) || value.some((paragraph) => typeof paragraph !== 'string' || paragraph.trim() === '')) {
+      error(resultErrors, 'PA_INVALID_NARRATIVE', path, 'Profile Summary must be an array of narrative paragraphs.', id);
+    }
+  });
 
   if (!requiredObject(payload.artwork, 'artwork', 'Artwork', errors, payload.id)) {
     // continue without artwork-specific checks

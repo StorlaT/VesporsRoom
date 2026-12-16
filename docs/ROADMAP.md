@@ -157,6 +157,48 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 - Preservation-safe local regression passed with 132 unit tests and 392 Playwright tests, 202 configured skips and zero failures. On December 13, 2026, the product owner confirmed all five manual criteria DP034-AC-046 through DP034-AC-050 complete using synthetic placeholder records; all 50 DP-03.4 criteria are satisfied. No visual baselines were regenerated or accepted.
 - CWN-KI-001 is open as an accepted non-blocking hosted Desktop WebKit reliability risk, separate from the corrected Scrapbook synchronization defect.
 
+## DP-03.5 Personal Dossier renderer
+- Engineering implementation uses the existing validated Personal File model and dedicated Personal Dossier renderer.
+- Desktop/wide, mobile portrait and responsive field presentation are implemented with status text and neutral portrait fallback.
+- Standard local regression passed with 134 unit tests and 397 Playwright passes, 209 skips and zero failures.
+- Explicit visual capture generated isolated runtime review evidence.
+- Product-owner desktop, portrait, landscape and physical-device acceptance remains pending; no visual criteria are inferred from automation.
+- Optional section renderers remain deferred to DP-03.6.
+
+## DP-03.5-R1 visual refinement
+- Realistic Mara Kestrel synthetic dossier evidence is available for review. Its development-only fixture temporarily references Vespor's portrait; this does not establish Mara's canonical appearance or publish a character record.
+- Existing portrait dimensions and dossier typography remain unchanged.
+- Shared native Datapad scrollbar tokens and platform fallbacks are implemented.
+- Final local regression: 135 unit passes, 398 Playwright passes, 214 configured skips and zero failures.
+- The R1 review gallery serves the retained 13-capture run; product-owner visual acceptance remains pending.
+
+## DP-03.5-R2 information readability
+- Desktop portrait targets a responsive 12rem square; mobile portrait sizing remains unchanged.
+- Field labels, values and profile summary use the approved readability typography; unitless line heights remain unchanged.
+- Specializations and affiliations render as accessible ordered lists; aliases remain compact text.
+- Final local regression: 136 unit passes, 399 Playwright passes, 219 configured skips and zero failures.
+- Explicit visual capture is available in the dedicated R2 gallery; product-owner visual acceptance remains pending.
+
+## DP-03.5-R2.1 structured-list refinement
+- Specializations and affiliations use semantic lists with visible 4 × 4px square cyan markers, 12px indentation, hanging wrapped text, unchanged item spacing and typography, and reusable Datapad styling.
+- Focused desktop and mobile runtime verification passed; four generated captures remain isolated from historical visual evidence.
+- The original 14 R2.1 acceptance criteria are preserved; 13 engineering criteria pass and `DP035-R21-AC-014` remains pending.
+- Final complete local regression: 136 unit passes, 400 Playwright passes, 224 configured skips and zero failures across all six browser projects.
+
+## DP-03.5-CERT consolidated certification preparation
+- The 129-criterion inventory reconciles to 121 engineering passes and eight product-owner criteria pending: `DP035-AC-056` through `DP035-AC-060`, `DP035-R1-AC-024`, `DP035-R2-AC-031` and `DP035-R21-AC-014`.
+- The baseline R2 fingerprint `7b1fcbccb833d425423a8e92a1005ffeec33425ed19650176c2139191aa7edfe` remains preserved as historical implementation evidence. The consolidated report records the certification manifest and proposed checkpoint inventory.
+- Production character data remains empty; Mara Kestrel and all other fixtures remain development-only. CI/CD configuration and the production allowlist are unchanged.
+- All eight product-owner visual and physical-device criteria remain pending. The product owner accepted deferring populated-Dossier device validation until DP-03.7, with consolidated experience validation during DP-03.9; the deployed shell and empty Character Directory may be reviewed after deployment. `DP035-AC-060` remains pending.
+- This roadmap entry records the pre-checkpoint state at CI-03 baseline; the owner-authorized commit, push and Pages verification remain pending in this snapshot. DP-03.6 has not begun.
+- See [PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md) for the consolidated evidence, limitations and authorization conditions.
+
+## Portrait-first mobile experience policy
+- The approved project-wide portrait-first policy is registered in [PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md](./PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md).
+- Desktop remains the primary optimized experience; mobile portrait is the primary mobile experience.
+- Mobile landscape remains a functional compatibility viewport, not a desktop-equivalent composition target.
+- Adaptive fullscreen Datapad presentation remains deferred; DP-03.5-R3 is not authorized.
+
 ## DP-03.9 Personal Archives consolidated acceptance
 - DP-03.9 remains the consolidated acceptance phase for the completed Personal Archives experience.
 - The five DP-03.4 manual criteria were accepted on December 13, 2026, and are not deferred to DP-03.9.
@@ -165,8 +207,8 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 ## CI-03 CI/CD infrastructure modernization
 - CI-03.1 audit and architecture specification were completed and accepted.
 - CI-03.2 implementation separates ordinary regression from explicit visual capture, adds attempt-specific Pages artifact identity, and pins reviewed Node-24 action releases.
-- CI-03.2 has no commit, push or deployment. Local verification and source documentation are complete; hosted verification belongs to the next separately authorized CI-03.3 checkpoint.
-- DP034-TD-001, VR-TD-002 and VR-TD-003 implementation records are in the technical-debt and acceptance registers; hosted outcome verification is deferred to CI-03.3.
-- The successful owner-dispatched Pages verification of checkpoint `0117622a` completes DP-03.4 deployment certification. The earlier failed deployment and duplicate-artifact retry remain preserved; VR-TD-002 remains open.
-- CWN-KI-001 remains open as an accepted non-blocking risk outside CI-03 remediation.
-- DP-03.5 has not begun and remains separately gated.
+- CI-03.2 is committed at `f6cf07373f3e5063ddac25507737551baf807247`.
+- CI-03.3 hosted regression `49348411426` passed with 132 unit, 392 Playwright passes, 202 skips and zero failures. Pages run `49348411392` passed attempt 1 and its one controlled attempt-2 rerun.
+- DP034-TD-001, VR-TD-002 and VR-TD-003 are closed; CWN-KI-001 remains open as an accepted non-blocking risk outside CI-03 remediation.
+- The successful owner-dispatched Pages verification of checkpoint `0117622a` completes DP-03.4 deployment certification. The earlier failed deployment and controlled retry remain preserved.
+- DP-03.5 engineering is complete and in consolidated certification preparation; product-owner acceptance remains pending. DP-03.6 remains unstarted and requires separate authorization.

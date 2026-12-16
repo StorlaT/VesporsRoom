@@ -18,6 +18,16 @@
   --system-activity-orange: #f97316;
   --system-activity-green: #22c55e;
   --datapad-focus: #b8f7ff;
+  --datapad-scrollbar-track: #02070d;
+  --datapad-scrollbar-thumb: #4f91a1;
+  --datapad-scrollbar-thumb-hover: #69bfd0;
+  --datapad-scrollbar-thumb-active: #00e5ff;
+  --datapad-structured-list-marker: #4f91a1;
+  --datapad-scrollbar-width: 0.5rem;
+  --dossier-field-label-size: 0.75rem;
+  --dossier-field-value-size: 0.875rem;
+  --dossier-summary-title-size: 0.75rem;
+  --dossier-summary-body-size: 0.875rem;
   --datapad-space-1: 0.25rem;
   --datapad-space-2: 0.5rem;
   --datapad-space-3: 0.75rem;
@@ -1124,6 +1134,242 @@
   line-height: 1.5;
 }
 
+.personal-dossier,
+.personal-dossier__primary,
+.personal-dossier__fields,
+.personal-dossier__summary {
+  min-width: 0;
+}
+
+.personal-dossier__primary {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: var(--datapad-space-3);
+  align-items: start;
+  container-type: inline-size;
+}
+
+.personal-dossier__portrait {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  border: 1px solid var(--datapad-panel-border);
+  background: rgb(2 12 20 / 92%);
+  overflow: hidden;
+}
+
+.personal-dossier__portrait-image,
+.personal-dossier__portrait-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.personal-dossier__portrait-image {
+  display: block;
+  object-fit: contain;
+}
+
+.personal-dossier__portrait-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--datapad-cyan-highlight);
+  font: 700 clamp(2rem, 5vw, 3.5rem)/1 ui-monospace, monospace;
+  background:
+    linear-gradient(135deg, transparent 49.5%, rgb(184 247 255 / 12%) 50%, transparent 50.5%);
+}
+
+.personal-dossier__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+  margin: 0;
+}
+
+.personal-dossier__field {
+  min-width: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgb(184 247 255 / 10%);
+}
+
+.personal-dossier__field-label,
+.personal-dossier__field-value {
+  overflow-wrap: anywhere;
+}
+
+.personal-dossier__field-label {
+  color: var(--datapad-cyan-highlight);
+  font: 700 var(--dossier-field-label-size)/1.35 ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+
+.personal-dossier__field-value {
+  margin: 0.15rem 0 0;
+  color: var(--datapad-primary-text);
+  font: var(--dossier-field-value-size)/1.45 ui-monospace, monospace;
+}
+
+.datapad-structured-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.datapad-structured-list > li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 12px;
+  overflow-wrap: anywhere;
+}
+
+.datapad-structured-list > li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.55em;
+  display: block;
+  width: 4px;
+  height: 4px;
+  background-color: var(--datapad-structured-list-marker);
+  content: "";
+}
+
+.datapad-structured-list > li + li {
+  margin-top: 0.18rem;
+}
+
+.personal-dossier__collection-status {
+  display: block;
+  margin-top: 0.18rem;
+  color: var(--datapad-secondary-text);
+  font: 700 0.72rem/1.45 ui-monospace, monospace;
+}
+
+.personal-dossier__summary {
+  margin-top: var(--datapad-space-3);
+  padding-top: var(--datapad-space-2);
+  border-top: 1px solid var(--datapad-panel-border);
+}
+
+.personal-dossier__summary h5 {
+  margin: 0 0 0.4rem;
+  color: var(--datapad-cyan-highlight);
+  font: 700 var(--dossier-summary-title-size)/1.35 ui-monospace, monospace;
+  letter-spacing: 0.05em;
+}
+
+.personal-dossier__summary p {
+  margin: 0.35rem 0 0;
+  color: var(--datapad-primary-text);
+  font-size: var(--dossier-summary-body-size);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.personal-dossier__summary .personal-dossier__status-note {
+  color: var(--datapad-secondary-text);
+  font: 700 0.72rem/1.45 ui-monospace, monospace;
+}
+
+@container (max-width: 24rem) {
+  .personal-dossier__primary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .personal-dossier__portrait {
+    width: min(12rem, 70%, 58vw);
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape),
+(max-height: 599px) and (orientation: landscape) {
+  .personal-dossier__primary {
+    grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+  }
+
+  .personal-dossier__portrait {
+    width: min(10rem, 100%);
+  }
+}
+
+/* Shared native Datapad scrollbar presentation */
+.datapad-app__host {
+  scrollbar-width: thin;
+  scrollbar-color: var(--datapad-scrollbar-thumb) var(--datapad-scrollbar-track);
+}
+
+.datapad-app__host :is(
+  .datapad-app__content,
+  .personal-archives__directory,
+  .personal-archives__section-navigation,
+  .personal-archives__section-content,
+  .datapad-app__panel,
+  .datapad-app__navigation
+) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--datapad-scrollbar-thumb) var(--datapad-scrollbar-track);
+}
+
+.datapad-app__host :is(
+  .datapad-app__content,
+  .personal-archives__directory,
+  .personal-archives__section-navigation,
+  .personal-archives__section-content,
+  .datapad-app__panel,
+  .datapad-app__navigation
+)::-webkit-scrollbar {
+  width: var(--datapad-scrollbar-width);
+  height: var(--datapad-scrollbar-width);
+}
+
+.datapad-app__host :is(
+  .datapad-app__content,
+  .personal-archives__directory,
+  .personal-archives__section-navigation,
+  .personal-archives__section-content,
+  .datapad-app__panel,
+  .datapad-app__navigation
+)::-webkit-scrollbar-track {
+  background: var(--datapad-scrollbar-track);
+  border: 1px solid rgb(0 229 255 / 10%);
+}
+
+.datapad-app__host :is(
+  .datapad-app__content,
+  .personal-archives__directory,
+  .personal-archives__section-navigation,
+  .personal-archives__section-content,
+  .datapad-app__panel,
+  .datapad-app__navigation
+)::-webkit-scrollbar-thumb {
+  min-height: 2.75rem;
+  border: 1px solid var(--datapad-scrollbar-track);
+  border-radius: 0;
+  background: var(--datapad-scrollbar-thumb);
+}
+
+.datapad-app__host :is(
+  .datapad-app__content,
+  .personal-archives__directory,
+  .personal-archives__section-navigation,
+  .personal-archives__section-content,
+  .datapad-app__panel,
+  .datapad-app__navigation
+)::-webkit-scrollbar-thumb:hover {
+  background: var(--datapad-scrollbar-thumb-hover);
+}
+
+.datapad-app__host :is(
+  .datapad-app__content,
+  .personal-archives__directory,
+  .personal-archives__section-navigation,
+  .personal-archives__section-content,
+  .datapad-app__panel,
+  .datapad-app__navigation
+)::-webkit-scrollbar-thumb:active {
+  background: var(--datapad-scrollbar-thumb-active);
+}
+
 @media (max-width: 1023px) and (orientation: portrait),
 (max-height: 599px) and (orientation: portrait) {
   .personal-archives__content--file {
@@ -1184,6 +1430,18 @@
 
   .personal-archives__section-content {
     padding: 0.65rem;
+  }
+
+  .personal-dossier__primary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .personal-dossier__portrait {
+    width: min(9.5rem, 58vw);
+  }
+
+  .personal-dossier__fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1358,4 +1616,37 @@
   box-shadow: 0 0 0.25rem rgb(0 229 255 / 75%), 0 0 0.75rem rgb(0 229 255 / 35%);
   pointer-events: none;
   transition: left 100ms linear;
+}
+
+@media (forced-colors: active) {
+  .datapad-app__host :is(
+    .datapad-app__content,
+    .personal-archives__directory,
+    .personal-archives__section-navigation,
+    .personal-archives__section-content,
+    .datapad-app__panel,
+    .datapad-app__navigation
+  ) {
+    scrollbar-color: CanvasText Canvas;
+  }
+
+  .datapad-app__host :is(
+    .datapad-app__content,
+    .personal-archives__directory,
+    .personal-archives__section-navigation,
+    .personal-archives__section-content,
+    .datapad-app__panel,
+    .datapad-app__navigation
+  )::-webkit-scrollbar-track,
+  .datapad-app__host :is(
+    .datapad-app__content,
+    .personal-archives__directory,
+    .personal-archives__section-navigation,
+    .personal-archives__section-content,
+    .datapad-app__panel,
+    .datapad-app__navigation
+  )::-webkit-scrollbar-thumb {
+    background: Canvas;
+    border-color: CanvasText;
+  }
 }

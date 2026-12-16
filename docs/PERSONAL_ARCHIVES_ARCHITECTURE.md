@@ -148,3 +148,39 @@ No Personal Archives record or hidden property may contain intentionally withhel
 - Portrait Personal File content can scroll vertically when text enlargement makes the identity and section host exceed the available screen safe area; section content remains independently scrollable.
 - Missing, unknown, withheld, confirmed-none, not-applicable and incomplete states remain distinct. A withheld status may be named but its undisclosed value is never rendered.
 - `visual-candidates/dp034-personal-file/` and `ci-artifacts/serve-dp034-review.cjs` are development-only. The review server serves a bounded runtime/gallery allowlist and synthetic Personal Archives responses; it does not change production data or the Pages allowlist.
+
+## DP-03.5 Personal Dossier renderer
+- `js/personal-dossier-renderer.js` is a dedicated read-only presentation module. It consumes a validated Personal File and produces dossier DOM without fetching records or owning navigation.
+- Dossier fields use the existing `identity` status envelopes. Supported fields are name, aliases, age, partial date of birth, pronouns, structured height, heritage, occupation, specializations, affiliations, residence and profile summary.
+- `DatapadApp` remains responsible for Personal File identity framing, section selection and shell lifecycle. It delegates only Personal Dossier content rendering to the dedicated module.
+- Portrait and status presentation remain deterministic. A portrait uses a stable square region and `object-fit: contain`; missing or broken portraits use the neutral in-app fallback.
+- Long text, Unicode and profile paragraphs use text nodes and wrap-anywhere presentation. Arbitrary character data is never rendered as HTML.
+- Desktop and wide layouts place portrait and structured fields beside one another. Portrait layouts stack the portrait above structured fields and retain the native section selector.
+- Optional sections remain provisional until DP-03.6. No reconstruction, scan, blur or ambient interference is added in DP-03.5.
+- `npm run visual:capture` generates isolated runtime evidence. `npm run review:dp035` provides a development-only synthetic review server on port 4176.
+
+## DP-03.5-R1 shared scrollbar and visual refinement
+- Datapad scrollable regions inherit shared native scrollbar tokens: track `#02070d`, thumb `#4f91a1`, hover `#69bfd0`, active `#00e5ff`, and 0.5rem compact width.
+- Firefox uses `scrollbar-width` and `scrollbar-color`; Chromium, Edge and WebKit use native pseudo-elements.
+- Forced-colour mode uses `CanvasText` and `Canvas`.
+- Character Directory, Personal File navigation, dossier content and existing Datapad panels inherit the treatment without JavaScript widgets or global browser styling.
+- DP-03.5-R1 adds a realistic fictional review fixture only. It does not reuse or relabel Vespor/Aura or scrapbook artwork as a character portrait.
+- Existing portrait dimensions and dossier typography remain unchanged pending product-owner review.
+
+## DP-03.5-R2 information readability
+- Desktop dossier portrait presentation uses a preferred responsive 12rem square target, with narrow/200% text reflow and no fixed mobile enlargement.
+- Dossier field and summary presentation uses dedicated reusable CSS tokens for 0.75rem labels, 0.875rem values, 0.75rem summary titles and 0.875rem summary body text.
+- Unitless 1.35, 1.45, 1.35 and 1.55 line heights remain unchanged.
+- Specializations and affiliations are ordered semantic lists styled by the reusable `.datapad-structured-list` class. Its solid square marker uses the shared Datapad marker token, a 4px square, 12px text indentation and hanging wrapping; list item spacing and dossier typography remain unchanged. Aliases remain compact comma-separated text.
+- New dossier collections use text nodes and natural wrapping only; no withheld values or HTML injection are introduced.
+
+## Project-wide portrait-first responsive policy
+
+The approved portrait-first mobile experience policy is documented in [PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md](./PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md).
+
+- Desktop and tablet landscape are the primary/optimized wide presentations.
+- Mobile portrait is the primary optimized mobile presentation.
+- Mobile landscape remains functionally compatible through native scrolling and the existing shared Datapad shell; it does not require desktop-equivalent density or a dedicated landscape interface.
+- Character and section state, navigation state and reconstruction behavior remain preserved across orientation changes.
+- Existing hardware geometry and application shell remain unchanged.
+- Adaptive fullscreen presentation is deferred and has not been authorized for implementation.

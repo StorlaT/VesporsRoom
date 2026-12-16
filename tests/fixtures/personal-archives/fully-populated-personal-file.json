@@ -21,6 +21,7 @@
     "residence": { "status": "none" },
     "profileSummary": { "status": "available", "value": ["Fictional validation fixture."] }
   },
+  "profileSummary": { "status": "available", "value": ["Fictional validation fixture."] },
   "sections": {
     "personal-dossier": { "enabled": true },
     "personal-history": { "enabled": true },

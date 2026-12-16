@@ -3,7 +3,7 @@
 ## Status
 
 - **Engineering:** 30/30 CI-03.1 audit/specification criteria documented.
-- **CI-03.2 implementation:** Prepared for checkpoint review. Hosted verification is deferred to CI-03.3.
+- **CI-03.2 implementation:** Committed at `f6cf07373f3e5063ddac25507737551baf807247`; hosted verification completed in CI-03.3.
 - **DP-03.4:** All 50 criteria remain accepted; hosted regression remains a failure within CWN-KI-001, and production deployment is separately verified.
 
 `PASS — documented` means the CI-03.1 investigation or proposal is complete. It does not claim that CI-03.2 implementation or hosted verification has occurred.
@@ -43,11 +43,11 @@
 
 ## Approval gate
 
-CI-03.2 implementation is complete for local checkpoint review. No commit, push or deployment has occurred. Hosted verification remains deferred to CI-03.3. DP-03.5 remains outside this phase and has not begun.
+CI-03.2 implementation is committed, hosted regression passed, and both initial and controlled-rerun Pages deployments passed. DP-03.5 remains outside this phase and has not begun.
 
 ## CI-03.2 implementation acceptance
 
-**Engineering status:** 32/33 local implementation criteria satisfied; CI032-AC-033 is explicitly deferred to the separate CI-03.3 hosted checkpoint.
+**Engineering status:** 33/33 criteria satisfied.
 
 | ID | Criterion | Status | Evidence |
 |---|---|---|---|
@@ -83,4 +83,4 @@ CI-03.2 implementation is complete for local checkpoint review. No commit, push 
 | CI032-AC-030 | Infrastructure changes are fully documented. | PASS | Audit, proposal, register, test strategy, architecture, debt and implementation report. |
 | CI032-AC-031 | Local regression passes outside accepted known issues. | PASS | 132 unit, 392 Playwright, 202 skips, zero failures. |
 | CI032-AC-032 | Source manifest and fingerprint are recorded. | PASS | `ci-artifacts/CI03_LOCAL_SOURCE_MANIFEST.txt`; aggregate `c69bac3e526aa34d8a2fd315993e6d922d20650826a0989668cb7b11980e0de0`. |
-| CI032-AC-033 | Hosted verification is deferred to CI-03.3. | DEFERRED | No hosted workflow or deployment was rerun in CI-03.2. |
+| CI032-AC-033 | Hosted verification is completed and recorded. | PASS | [CI-03.3 certification](./CI03_CERTIFICATION.md): regression run `49348411426`; Pages run `49348411392`, attempts 1 and 2. |

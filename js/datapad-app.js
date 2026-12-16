@@ -9,6 +9,7 @@ import { PERSONAL_ARCHIVES_SECTIONS } from './personal-archives-validator.js';
 import { SystemActivityController, SYSTEM_ACTIVITY_MESSAGES } from './system-activity-controller.js';
 import { DigitalReconstructionEngine } from './digital-reconstruction.js';
 import { getPresentationTiming, selectPresentationProfile } from './presentation-timing.js';
+import { createPersonalDossier } from './personal-dossier-renderer.js';
 
 const SECTION_STATUS_LABELS = Object.freeze({
   available: 'SECTION DATA PRESENT',
@@ -469,7 +470,7 @@ export class DatapadApp {
     sectionContent.setAttribute('aria-labelledby', 'personal-file-section-title');
     sectionContent.setAttribute('aria-live', 'polite');
     sectionContent.id = 'personal-file-section-content';
-    sectionContent.tabIndex = -1;
+    sectionContent.tabIndex = 0;
     sectionSelect.setAttribute('aria-controls', sectionContent.id);
 
     const sectionTitle = document.createElement('h4');
@@ -483,6 +484,9 @@ export class DatapadApp {
   }
 
   createSectionPreview(record, sectionId) {
+    if (sectionId === 'personal-dossier') {
+      return createPersonalDossier(record);
+    }
     const preview = document.createElement('div');
     preview.className = 'personal-archives__section-preview';
 

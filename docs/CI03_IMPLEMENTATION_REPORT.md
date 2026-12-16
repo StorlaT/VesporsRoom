@@ -55,14 +55,20 @@ Each tag was resolved against the official action repository and matched the doc
 
 The implementation source manifest contains 17 paths. Its aggregate SHA-256 fingerprint is `c69bac3e526aa34d8a2fd315993e6d922d20650826a0989668cb7b11980e0de0`. The manifest records implementation and reconciled infrastructure/release documentation, while the acceptance register and implementation report are separate reconciliation documents. It does not claim the worktree equals the DP-03.4 committed source fingerprint.
 
-## Remaining warnings and risks
+## Hosted CI-03.3 verification
 
-- The Node 20 action warning is expected to be removed by the upgraded action runtime metadata, but hosted log confirmation is deferred to CI-03.3.
-- `[DEP0040]` and `[DEP0169]` remain unresolved separate findings.
-- The test-strategy Edge wording was reconciled, but only separately authorized hosted evidence can establish future CI project outcomes.
-- The successful DP-03.4 production deployment and historical failed/duplicate-artifact Pages evidence remain preserved.
-- No hosted workflow was rerun and no repository commit, push or deployment was performed.
+- Regression workflow: `49348411426`, success, attempt 1, checkpoint `f6cf07373f3e5063ddac25507737551baf807247`.
+- Unit: 132 passed.
+- Functional: 348 passed, 186 skipped.
+- Integration: 12 passed.
+- Accessibility: 30 passed, 6 skipped.
+- Visual smoke: 2 passed, 10 skipped.
+- Total Playwright: 392 passed, 202 skipped, zero failures.
+- All six browser projects remained configured; hosted logs showed no `candidates.spec.js` execution.
+- Functional artifact `16791111533`; combined artifact `16789662249`.
+- Initial Pages deployment: run `49348411392`, attempt 1, job `151862625098`, artifact `github-pages-49348411392-1`, ID `16786019384`, deployment `8543216854`, success.
+- Controlled rerun: same run ID, attempt 2, job `151865650095`, artifact `github-pages-49348411392-2`, ID `16786319588`, deployment `8543323676`, success.
 
-## Proposed CI-03.3 checkpoint inventory
+The live site returned HTTP 200 with title `Vespor's Room`. `index.html`, four production JavaScript modules, `css/datapad.css`, and `data/characters.json` matched checkpoint Git blobs byte-for-byte. The character directory contains a zero-entry array. Tests, diagnostics, visual candidates, docs and package configuration returned 404.
 
-Review and approve the local implementation, then create the separately authorized checkpoint. Hosted verification should observe the normal CI workflow and a Pages deployment once, report exact browser and suite outcomes, verify live checkpoint resources and reconcile CWN-KI-001 if applicable.
+The previous Node.js 20 action-runtime warning did not appear in the upgraded Pages attempt logs. No `[DEP0040]` or `[DEP0169]` warning appeared in the available Pages-run logs.

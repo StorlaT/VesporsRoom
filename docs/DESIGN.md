@@ -58,6 +58,18 @@ A more immersive phone experience may be developed in the future, potentially as
 
 Both experiences must preserve content accessibility, visual consistency, usability and reliability. Features should be designed according to the strengths and limitations of their respective platforms rather than enforcing identical presentation and interaction.
 
+## Portrait-First Mobile Experience Policy
+
+The approved project-wide experience hierarchy is registered in [PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md](./PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md).
+
+- Desktop landscape is the primary optimized desktop experience.
+- Tablet landscape and tablet portrait are supported experiences.
+- Mobile portrait is the primary optimized mobile experience.
+- Mobile landscape is a functional compatibility experience, not a requirement for desktop-equivalent composition or density.
+- Mobile landscape must retain access to content, navigation, scrolling, accessibility and application state.
+- It must not introduce rotate-device notifications, orientation restrictions or a duplicate software Home control.
+- Adaptive fullscreen Datapad presentation remains deferred to a later explicitly authorized phase.
+
 ## Visual identity
 The interface combines Cyberpunk 2077 visual energy with refined Neo-Japanese noir interior design: dark leather, black lacquer, walnut, brass, cyan and magenta light, warm amber accents, restrained cyberpunk yellow, Japanese artwork, kitsune motifs, and a dense cityscape.
 

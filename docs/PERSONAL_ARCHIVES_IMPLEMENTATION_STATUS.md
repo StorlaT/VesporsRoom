@@ -1,4 +1,4 @@
-# Personal Archives DP-03.1 Implementation Status
+# Personal Archives Implementation Status
 
 ## Implemented
 - Machine-readable JSON Schema 2020-12 directory definition.
@@ -119,13 +119,14 @@ Application shell, directory rendering, Personal File rendering, subsection navi
 - Product-owner timing and manual regression acceptance are complete and recorded.
 - The final certification is complete and ready to commit; no commit or push was performed.
 
-## CWN-KI-001 hosted Desktop WebKit resolution
+## CWN-KI-001 hosted Desktop WebKit history
 - GitHub Actions Workflow 48620745270 failed only the functional suite: 255 passed, 157 skipped, 2 Desktop WebKit scrapbook navigation failures.
 - The earlier local certification result remains 301 passed, 251 skipped, 0 failed.
 - Eight targeted local Desktop WebKit executions passed.
 - The subsequent standard hosted workflow passed.
 - Product-owner native Safari manual verification on MacBook was successful and accepted.
-- CWN-KI-001 is resolved as non-reproducible; no production defect was confirmed and the original root cause remains undetermined.
+- These results are historical evidence for the earlier manifestation, not proof that the later hosted reliability risk was resolved.
+- Current disposition remains Open — Accepted Non-Blocking Risk, as recorded in `KNOWN_ISSUES.md` and the DP-03.4 certification. No Scrapbook remediation is authorized.
 
 ## DP-03.3 Character Directory engineering implementation
 - Character directory rows render from the existing validated character index.
@@ -162,3 +163,51 @@ Application shell, directory rendering, Personal File rendering, subsection navi
 - On December 13, 2026, the product owner confirmed DP034-AC-046 through DP034-AC-050 complete using synthetic placeholder records. All 50 DP-03.4 acceptance criteria are satisfied; the synthetic data is expected and is not an acceptance limitation.
 - Detailed suite reconciliation, source fingerprint and complete acceptance status are recorded in `PERSONAL_ARCHIVES_DP034_IMPLEMENTATION_REPORT.md` and `PERSONAL_ARCHIVES_DP034_ACCEPTANCE.md`.
 - No DP-03.4 manual checks are deferred to DP-03.9. DP-03.9 remains the consolidated acceptance phase for the completed Personal Archives experience. DP-03.5, DP-03.6, campaign record publication and new visual effects remain out of scope.
+
+## DP-03.5 Personal Dossier — engineering completion
+- A dedicated `PersonalDossierRenderer` consumes the validated Personal File's existing identity status envelopes and portrait reference.
+- Complete, alternate, partial, Unicode, missing, unknown, withheld, none and not-applicable synthetic records are supported without character-specific rendering logic.
+- Desktop and mobile portrait layouts remain contained. The section-content scroll region is keyboard-focusable and retains independent scrolling.
+- Missing and broken portraits use a neutral accessible fallback.
+- Standard regression passed with 134 unit tests and 397 Playwright passes, 209 configured skips and zero failures.
+- Explicit visual capture passed with 28 applicable captures and 24 configured skips.
+- Product-owner visual and physical-device acceptance for DP035-AC-056 through DP035-AC-060 remains pending.
+
+## DP-03.5-R1 visual refinement — engineering completion
+- Mara Kestrel is an isolated fictional synthetic review character. The development-only fixture temporarily references Vespor's existing portrait asset; it does not establish Mara's canonical appearance or publish a character record.
+- The integration did not copy, rename or further modify the portrait. Certification found the current working-tree bytes differ from the `HEAD` version; the proposed checkpoint excludes that asset modification.
+- Existing portrait dimensions and typography remain unchanged pending product-owner review.
+- Shared native Datapad scrollbar styling is applied to directory, navigation and dossier scroll regions.
+- Final local regression: 135 unit passes, 398 Playwright passes, 214 configured skips and zero failures.
+- Explicit visual capture: 41 passes and 37 skips; R1 cases remain isolated in the generated output gallery.
+- Product-owner visual acceptance remains pending.
+
+## CI-03.3 infrastructure certification
+- Commit `f6cf07373f3e5063ddac25507737551baf807247` is pushed and local/remote aligned.
+- Hosted regression `49348411426` passed: 132 unit, 392 Playwright passes, 202 skips and zero failures.
+- Functional, integration, accessibility and visual-smoke suites passed; candidate capture was excluded.
+- Initial Pages deployment and one controlled rerun passed under run `49348411392`, attempts 1 and 2.
+- Live resources matched the checkpoint and synthetic or development paths remained excluded.
+- DP034-TD-001, VR-TD-002 and VR-TD-003 are closed. CWN-KI-001 remains open and accepted as non-blocking.
+
+## DP-03.5-R2 information readability — engineering completion
+- Desktop portrait targets a responsive 12rem square; the existing mobile 9.5rem preset remains.
+- Dossier field and summary typography uses the approved 0.75rem/0.875rem values and preserved unitless line heights.
+- Specializations and affiliations use accessible ordered lists; aliases remain compact comma-separated text.
+- Final local regression: 136 unit passes, 399 Playwright passes, 219 configured skips and zero failures.
+- Explicit visual capture: 54 passes, 50 skips and zero failures.
+- Product-owner visual acceptance remains pending. DP-03.6 is not begun.
+
+## DP-03.5-R2.1 structured-list refinement — engineering completion
+- Specializations and affiliations use semantic lists with reusable square cyan markers, hanging indentation and unchanged item spacing and typography.
+- Focused desktop and mobile verification passed; the four R2.1 runtime captures remain isolated in the ignored generated-evidence directory.
+- The 14 original R2.1 acceptance criteria are preserved; 13 engineering criteria pass and product-owner criterion `DP035-R21-AC-014` remains pending.
+- The complete local regression now passes with 136 unit and 400 Playwright passes, 224 configured skips and zero failures across all six browser projects.
+
+## DP-03.5-CERT consolidated certification preparation
+- The 129-criterion inventory reconciles to 121 engineering passes and eight product-owner criteria pending: `DP035-AC-056` through `DP035-AC-060`, `DP035-R1-AC-024`, `DP035-R2-AC-031` and `DP035-R21-AC-014`.
+- The baseline R2 fingerprint `7b1fcbccb833d425423a8e92a1005ffeec33425ed19650176c2139191aa7edfe` is preserved as historical implementation evidence. The consolidated report records the current proposed checkpoint manifest and exact file inventory.
+- Production `data/characters.json` remains empty. Synthetic fixtures, review tooling and generated screenshots are excluded from the Pages allowlist and proposed checkpoint as specified in the certification report.
+- The product owner accepted deferring populated-Dossier physical-device validation until DP-03.7, with consolidated experience validation during DP-03.9. The deployed shell and empty Character Directory may be reviewed after deployment; `DP035-AC-060` remains pending.
+- At this pre-checkpoint status snapshot, `main` and `origin/main` remain at CI-03 checkpoint `f6cf07373f3e5063ddac25507737551baf807247`. The owner-authorized commit, push and Pages verification are pending in this snapshot.
+- Certification evidence and the proposed checkpoint inventory are recorded in [PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md) and [PERSONAL_ARCHIVES_DP035_CERTIFICATION_MANIFEST.txt](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_MANIFEST.txt). Product-owner visual and physical-device acceptance remains pending; DP-03.6 has not begun.

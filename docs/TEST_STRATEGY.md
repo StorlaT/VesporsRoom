@@ -71,6 +71,11 @@ Desktop Chromium validates 1280×720, 1366×768, 1920×1080, 2560×1440, 3440×1
 ## Browser coverage
 Desktop Chromium, Desktop Firefox and Desktop WebKit plus Mobile Chromium and Mobile WebKit emulation are configured. Run Microsoft Edge explicitly with `npx playwright test --project='Desktop Chromium' --channel=msedge` where Edge is installed. Emulation and browser engines do not replace actual Safari or physical-device validation.
 
+## CI-03.3 hosted verification
+- Hosted regression workflow `49348411426` passed on commit `f6cf07373f3e5063ddac25507737551baf807247`: 132 unit, 348 functional passes/186 skips, 12 integration passes, 30 accessibility passes/6 skips, and 2 visual-smoke passes/10 skips.
+- Total Playwright: 392 passed, 202 skipped, zero failures.
+- Candidate capture was excluded. Generated visual candidates are written only through the explicit capture command and ignored output directory.
+
 ## Visual regression
 Visual baselines require a human-reviewed, stable reference environment. Windows baselines must not be compared with Linux baselines. Existing baselines may not be automatically regenerated. Initial visual tests report pending baseline approval unless approved snapshots are present.
 `tests/visual/candidates.spec.js` writes captures into `visual-candidates/` and can overwrite existing candidate files. Exclude it from preservation-sensitive regression runs; only run candidate capture when an authorized review explicitly requests refreshed images.
@@ -285,3 +290,32 @@ Feature: Static project foundation
 - The gallery under `visual-candidates/dp034-personal-file/` contains actual runtime captures. They are review candidates, not pixel baselines; no baseline is regenerated or accepted.
 - Preservation-safe full regression command: `npm run test:unit` followed by `npx playwright test tests/functional tests/integration tests/accessibility tests/visual/visual.spec.js`. This runs all behavior and visual-smoke specs while excluding the candidate generator.
 - Final preservation-safe result: 132 unit tests and 392 Playwright tests passed, 202 configured skips and zero failures.
+
+## DP-03.5 Personal Dossier coverage
+- Unit coverage verifies partial-date formatting, multi-value fields, structured height and every explicit dossier status envelope.
+- Functional coverage verifies complete and alternate synthetic dossiers, missing/broken portrait fallback, partial dates, data-status text, portrait stacking, overflow containment and character replacement.
+- Accessibility coverage verifies keyboard-focusable dossier scroll regions, semantic field lists, meaningful portrait alternatives and status text independent of color.
+- Desktop/wide uses side-by-side portrait and field presentation. Portrait uses a stable square portrait above stacked fields. Wide/landscape remains contained.
+- 200% text scaling and independent section-content scrolling remain applicable regression checks.
+- `npm run visual:capture` generates isolated DP-03.5 runtime candidates for the 10 proposed review cases.
+- `npm run review:dp035` provides development-only synthetic fixture serving on port 4176. It does not expose production character records or review tooling through Pages.
+
+## DP-03.5-R1 visual refinement coverage
+- Unit coverage validates the realistic Mara Kestrel synthetic dossier and status-sensitive information.
+- Functional coverage verifies reusable scrollbar tokens, native overflow, keyboard focus and independent scrolling.
+- Candidate capture includes the 13 proposed R1 desktop/mobile/gallery cases.
+- No platform-specific scrollbar rendering is asserted as a fixed screenshot result.
+- Run `npm run review:dp035` and open `http://127.0.0.1:4176/dp035-r1-review/` to review the latest retained ignored R1 capture run.
+
+## DP-03.5-R2 information readability coverage
+- Unit coverage validates ordered specialization/affiliation collections and compact alias presentation.
+- Functional coverage validates the 12rem desktop portrait target, 9.5rem mobile preset, approved dossier typography, collection lists and 200% containment.
+- Narrow and enlarged-text layouts reflow locally rather than shrinking typography or scrollbar elements.
+- Candidate capture includes 13 R2 desktop/mobile/gallery cases.
+- Run `npm run review:dp035` and open `http://127.0.0.1:4176/dp035-r2-review/` to review the latest ignored generated R2 capture run.
+
+## Portrait-first mobile landscape compatibility
+- Mobile portrait is the optimized mobile presentation; mobile landscape is a functional compatibility presentation.
+- Landscape coverage verifies scrolling, navigation, control access, no horizontal overflow, state preservation and no retrieval/reconstruction restart.
+- It does not require desktop-equivalent density or a dedicated fullscreen or rotated interface.
+- Existing browser projects and accessibility assertions remain unchanged.

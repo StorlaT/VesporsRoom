@@ -5,10 +5,19 @@
   "artwork": {},
   "identity": {
     "name": { "status": "available", "value": "A Very Long Synthetic Character Ω" },
+    "aliases": { "status": "available", "value": ["Ω Archive", "The Long-Form Synthetic"] },
+    "age": { "status": "available", "value": 41 },
+    "dateOfBirth": { "status": "available", "value": { "year": 2085, "month": 11, "day": 8 } },
     "pronouns": { "status": "missing" },
+    "height": { "status": "missing" },
+    "heritage": { "status": "unknown" },
     "occupation": { "status": "unknown" },
+    "specializations": { "status": "missing" },
+    "affiliations": { "status": "missing" },
+    "residence": { "status": "not-applicable" },
     "profileSummary": { "status": "missing" }
   },
+  "profileSummary": { "status": "missing" },
   "sections": {
     "personal-dossier": { "enabled": true }
   },

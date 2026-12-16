@@ -133,3 +133,325 @@ test('visual candidate: Phase 4.2.1 mobile memory photograph', async ({ page }, 
   await page.locator('.scrapbook__book').waitFor({ state: 'visible' });
   await page.screenshot({ path: `${output}/phase421-mobile-memory.png`, fullPage: true });
 });
+
+async function openDp035Candidate(page, viewport, characterName = 'Ember Test') {
+  await page.setViewportSize(viewport);
+  await page.route('**/data/characters.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp034-review-directory.json',
+    contentType: 'application/json'
+  }));
+  await page.route('**/data/characters/*.json', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').pop().replace(/\.json$/, '');
+    const fixtures = {
+      'ember-test': 'dp034-ember-test.json',
+      'archive-alpha': 'dp034-archive-alpha.json',
+      'broken-mark': 'dp034-broken-mark.json'
+    };
+    return route.fulfill({
+      path: `tests/fixtures/personal-archives/${fixtures[id] || 'dp034-ember-test.json'}`,
+      contentType: 'application/json'
+    });
+  });
+  await page.route('**/assets/datapad/characters/ember-test/portrait.webp', (route) => route.fulfill({
+    status: 404,
+    body: ''
+  }));
+  await page.goto('/');
+  const journeyLite = await page.evaluate(() => window.innerWidth < 1024 || window.innerHeight < 600);
+  if (journeyLite) {
+    await page.locator('.mobile-header__menu-toggle').click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: 'Datapad' }).click();
+  } else {
+    await page.locator('[data-hotspot-id="datapad"]').click();
+  }
+  await page.locator('.datapad__control').click();
+  await page.getByRole('button', { name: 'Personal Archives' }).click();
+  await page.getByRole('button', { name: characterName }).click();
+  await page.getByRole('heading', { name: 'Personal Dossier' }).waitFor({ state: 'visible' });
+}
+
+test('DP-035 visual candidate: complete desktop dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 1920, height: 1080 });
+  await page.screenshot({ path: `${output}/dp035-vr-001-desktop-dossier.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: desktop portrait and fields', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-dossier__portrait').screenshot({ path: `${output}/dp035-vr-002-desktop-portrait-fields.png` });
+});
+
+test('DP-035 visual candidate: desktop profile summary', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 1920, height: 1080 });
+  await page.locator('.personal-dossier__summary').screenshot({ path: `${output}/dp035-vr-003-desktop-profile-summary.png` });
+});
+
+test('DP-035 visual candidate: mobile portrait dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035Candidate(page, { width: 390, height: 844 });
+  await page.screenshot({ path: `${output}/dp035-vr-004-mobile-portrait-dossier.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: mobile landscape dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035Candidate(page, { width: 844, height: 390 });
+  await page.screenshot({ path: `${output}/dp035-vr-005-mobile-landscape-dossier.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: long Unicode values', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 1920, height: 1080 }, 'A Very Long Synthetic Character Ω');
+  await page.screenshot({ path: `${output}/dp035-vr-006-long-unicode-values.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: data status presentation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 1366, height: 768 });
+  await page.screenshot({ path: `${output}/dp035-vr-007-data-status-presentation.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: missing and broken portrait fallback', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 1366, height: 768 });
+  await page.screenshot({ path: `${output}/dp035-vr-008-missing-broken-portrait.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: 200 percent text scaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035Candidate(page, { width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.screenshot({ path: `${output}/dp035-vr-009-text-scale-200.png`, fullPage: true });
+});
+
+test('DP-035 visual candidate: alternate synthetic character', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035Candidate(page, { width: 390, height: 844 }, 'A Very Long Synthetic Character Ω');
+  await page.screenshot({ path: `${output}/dp035-vr-010-alternate-character.png`, fullPage: true });
+});
+
+async function openDp035R1Candidate(page, viewport, characterName = 'Mara Kestrel') {
+  await page.setViewportSize(viewport);
+  await page.route('**/data/characters.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-directory.json',
+    contentType: 'application/json'
+  }));
+  await page.route('**/data/characters/*.json', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').pop().replace(/\.json$/, '');
+    const fixture = id === 'mara-kestrel'
+      ? 'dp035-r1-mara-kestrel.json'
+      : id === 'broken-mark'
+        ? 'dp034-broken-mark.json'
+        : id === 'archive-alpha'
+          ? 'dp034-archive-alpha.json'
+          : 'dp034-ember-test.json';
+    return route.fulfill({
+      path: `tests/fixtures/personal-archives/${fixture}`,
+      contentType: 'application/json'
+    });
+  });
+  await page.goto('/');
+  const journeyLite = await page.evaluate(() => window.innerWidth < 1024 || window.innerHeight < 600);
+  if (journeyLite) {
+    await page.locator('.mobile-header__menu-toggle').click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: 'Datapad' }).click();
+  } else {
+    await page.locator('[data-hotspot-id="datapad"]').click();
+  }
+  await page.locator('.datapad__control').click();
+  await page.getByRole('button', { name: 'Personal Archives' }).click();
+  await page.getByRole('button', { name: characterName }).click();
+  await page.getByRole('heading', { name: 'Personal Dossier' }).waitFor({ state: 'visible' });
+}
+
+test('DP035-R1 visual candidate: complete desktop dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1920, height: 1080 });
+  await page.screenshot({ path: `${output}/dp035-r1-vr-001-desktop-dossier.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: desktop portrait and fields', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-dossier__primary').screenshot({ path: `${output}/dp035-r1-vr-002-desktop-portrait-fields.png` });
+});
+
+test('DP035-R1 visual candidate: realistic profile summary', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1920, height: 1080 });
+  await page.locator('.personal-dossier__summary').screenshot({ path: `${output}/dp035-r1-vr-003-profile-summary.png` });
+});
+
+test('DP035-R1 visual candidate: mobile portrait dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 });
+  await page.screenshot({ path: `${output}/dp035-r1-vr-004-mobile-portrait-dossier.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: mobile landscape dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 844, height: 390 });
+  await page.screenshot({ path: `${output}/dp035-r1-vr-005-mobile-landscape-dossier.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: long multiple values', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.screenshot({ path: `${output}/dp035-r1-vr-006-long-values.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: data status presentation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.screenshot({ path: `${output}/dp035-r1-vr-007-data-status.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: neutral portrait fallback', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 }, 'Broken Mark Fixture');
+  await page.locator('.personal-dossier__portrait-fallback').screenshot({ path: `${output}/dp035-r1-vr-008-neutral-fallback.png` });
+});
+
+test('DP035-R1 visual candidate: Character Directory scrollbar', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.getByRole('button', { name: 'Back to Character Directory' }).click();
+  await page.screenshot({ path: `${output}/dp035-r1-vr-009-directory-scrollbar.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: Personal File navigation scrollbar', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-archives__section-navigation').screenshot({ path: `${output}/dp035-r1-vr-010-navigation-scrollbar.png` });
+});
+
+test('DP035-R1 visual candidate: dossier content scrollbar', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-archives__section-content').evaluate((element) => {
+    for (let index = 0; index < 12; index += 1) {
+      const line = document.createElement('p');
+      line.textContent = `DP035-R1 scrollbar review line ${index + 1}`;
+      element.append(line);
+    }
+  });
+  await page.locator('.personal-archives__section-content').screenshot({ path: `${output}/dp035-r1-vr-011-dossier-scrollbar.png` });
+});
+
+test('DP035-R1 visual candidate: 200 percent text scaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.screenshot({ path: `${output}/dp035-r1-vr-012-text-scale-200.png`, fullPage: true });
+});
+
+test('DP035-R1 visual candidate: alternate synthetic character', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 }, 'Ember Test');
+  await page.screenshot({ path: `${output}/dp035-r1-vr-013-alternate-character.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: complete desktop dossier', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1920, height: 1080 });
+  await page.screenshot({ path: `${output}/dp035-r2-vr-001-desktop-dossier.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: enlarged desktop portrait', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-dossier__portrait').screenshot({ path: `${output}/dp035-r2-vr-002-enlarged-portrait.png` });
+});
+
+test('DP035-R2 visual candidate: refined field typography', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-dossier__fields').screenshot({ path: `${output}/dp035-r2-vr-003-refined-field-typography.png` });
+});
+
+test('DP035-R2 visual candidate: specializations and affiliations', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-dossier__field-value').filter({ hasText: 'Dead-drop navigation' }).screenshot({
+    path: `${output}/dp035-r2-vr-004-specializations-affiliations.png`
+  });
+});
+
+test('DP035-R2.1 visual candidate: desktop structured-list markers', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-dossier__field').filter({ hasText: 'Specializations' }).screenshot({
+    path: `${output}/dp035-r2.1-vr-001-desktop-specializations.png`
+  });
+  await page.locator('.personal-dossier__field').filter({ hasText: 'Affiliations' }).screenshot({
+    path: `${output}/dp035-r2.1-vr-002-desktop-affiliations.png`
+  });
+});
+
+test('DP035-R2.1 visual candidate: mobile portrait structured-list markers', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 });
+  await page.locator('.personal-dossier__field').filter({ hasText: 'Specializations' }).screenshot({
+    path: `${output}/dp035-r2.1-vr-003-mobile-specializations.png`
+  });
+  await page.locator('.personal-dossier__field').filter({ hasText: 'Affiliations' }).screenshot({
+    path: `${output}/dp035-r2.1-vr-004-mobile-affiliations.png`
+  });
+});
+
+test('DP035-R2 visual candidate: profile summary', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1920, height: 1080 });
+  await page.locator('.personal-dossier__summary').screenshot({ path: `${output}/dp035-r2-vr-005-profile-summary.png` });
+});
+
+test('DP035-R2 visual candidate: mobile portrait', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 });
+  await page.screenshot({ path: `${output}/dp035-r2-vr-006-mobile-portrait.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: mobile landscape', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 844, height: 390 });
+  await page.screenshot({ path: `${output}/dp035-r2-vr-007-mobile-landscape.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: long Unicode values', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 }, 'A Very Long Synthetic Character Ω');
+  await page.screenshot({ path: `${output}/dp035-r2-vr-008-long-unicode-values.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: data status presentation', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.screenshot({ path: `${output}/dp035-r2-vr-009-data-status.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: portrait fallbacks', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 }, 'Broken Mark Fixture');
+  await page.screenshot({ path: `${output}/dp035-r2-vr-010-portrait-fallbacks.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: desktop 200 percent text scaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp035R1Candidate(page, { width: 1366, height: 768 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.screenshot({ path: `${output}/dp035-r2-vr-011-desktop-text-200.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: mobile 200 percent text scaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.screenshot({ path: `${output}/dp035-r2-vr-012-mobile-text-200.png`, fullPage: true });
+});
+
+test('DP035-R2 visual candidate: alternate synthetic character', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp035R1Candidate(page, { width: 390, height: 844 }, 'Ember Test');
+  await page.screenshot({ path: `${output}/dp035-r2-vr-013-alternate-character.png`, fullPage: true });
+});

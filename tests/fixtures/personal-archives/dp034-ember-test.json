@@ -2,15 +2,24 @@
   "schemaVersion": 1,
   "id": "ember-test",
   "displayName": "Ember Test",
-  "artwork": {},
+  "artwork": {
+    "portrait": "assets/datapad/characters/ember-test/portrait.webp"
+  },
   "identity": {
     "name": { "status": "available", "value": "Ember Test" },
-    "aliases": { "status": "missing" },
+    "aliases": { "status": "available", "value": ["Ember", "The Quiet Signal"] },
     "age": { "status": "unknown" },
+    "dateOfBirth": { "status": "incomplete", "value": { "year": 2096, "month": 4 } },
     "pronouns": { "status": "available", "value": "they/them" },
+    "height": { "status": "available", "value": { "centimeters": 180 } },
+    "heritage": { "status": "withheld" },
     "occupation": { "status": "available", "value": "Synthetic Coordinator" },
+    "specializations": { "status": "available", "value": ["Archive Systems", "Synthetic Operations"] },
+    "affiliations": { "status": "available", "value": ["Synthetic Archive", "Long-Range Interface Guild"] },
+    "residence": { "status": "none" },
     "profileSummary": { "status": "incomplete", "value": ["Synthetic fixture only."] }
   },
+  "profileSummary": { "status": "incomplete", "value": ["Synthetic fixture only."] },
   "sections": {
     "personal-dossier": { "enabled": true },
     "personal-history": { "enabled": true },

@@ -20,6 +20,7 @@ function minimalPersonalFile(id, displayName) {
       occupation: { status: 'missing' },
       profileSummary: { status: 'missing' }
     },
+    profileSummary: { status: 'missing' },
     sections: { 'personal-dossier': { enabled: true } },
     sectionContent: { 'personal-dossier': {} }
   };

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "id": "mara-kestrel",
+      "displayName": "Mara Kestrel",
+      "personalFile": "data/characters/mara-kestrel.json",
+      "published": true,
+      "displayOrder": 1
+    },
+    {
+      "id": "ember-test",
+      "displayName": "Ember Test",
+      "personalFile": "data/characters/ember-test.json",
+      "published": true,
+      "displayOrder": 2
+    },
+    {
+      "id": "broken-mark",
+      "displayName": "Broken Mark Fixture",
+      "personalFile": "data/characters/broken-mark.json",
+      "published": true,
+      "displayOrder": 3
+    },
+    {
+      "id": "archive-alpha",
+      "displayName": "A Very Long Synthetic Character Ω",
+      "personalFile": "data/characters/archive-alpha.json",
+      "published": true,
+      "displayOrder": 4
+    }
+  ]
+}
