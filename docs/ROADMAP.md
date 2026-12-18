@@ -133,10 +133,10 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 - Product-owner desktop, Journey Lite and physical-device performance acceptance is complete.
 - The next authorized implementation is DP-03.3 Character Directory.
 
-## Known hosted WebKit issue resolution
-- `CWN-KI-001` records two isolated GitHub Actions Desktop WebKit Scrapbook navigation stability failures.
-- Local targeted certification is 8/8 passing, the subsequent standard hosted workflow passed, and the product owner's native Safari MacBook verification was successful.
-- The issue is resolved as non-reproducible; no production defect or original root cause was confirmed.
+## CWN-KI-001 hosted Desktop WebKit risk
+- Historical evidence includes two isolated hosted Scrapbook navigation failures, eight passing local targeted executions, a subsequent passing hosted workflow and successful product-owner native Safari verification.
+- These results do not resolve the later intermittent hosted Desktop WebKit reliability risk. Its current disposition remains Open — Accepted Non-Blocking Risk, as recorded in [KNOWN_ISSUES.md](./KNOWN_ISSUES.md) and the DP-03.4 certification.
+- No production root cause is established for the hosted reliability risk, and no Scrapbook remediation is authorized.
 - The documented reopening criteria remain active.
 
 ## DP-03.3 Character Directory
@@ -190,8 +190,53 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 - The baseline R2 fingerprint `7b1fcbccb833d425423a8e92a1005ffeec33425ed19650176c2139191aa7edfe` remains preserved as historical implementation evidence. The consolidated report records the certification manifest and proposed checkpoint inventory.
 - Production character data remains empty; Mara Kestrel and all other fixtures remain development-only. CI/CD configuration and the production allowlist are unchanged.
 - All eight product-owner visual and physical-device criteria remain pending. The product owner accepted deferring populated-Dossier device validation until DP-03.7, with consolidated experience validation during DP-03.9; the deployed shell and empty Character Directory may be reviewed after deployment. `DP035-AC-060` remains pending.
-- This roadmap entry records the pre-checkpoint state at CI-03 baseline; the owner-authorized commit, push and Pages verification remain pending in this snapshot. DP-03.6 has not begun.
+- Conditional checkpoint `b6be7391cc25856131cccc419a2c9d0c92b322e5` is pushed and local/remote `main` are aligned. Hosted regression run `49680588897` passed with 136 unit tests, 400 Playwright passes, 224 configured skips and zero failures; all six browser projects ran.
+- Pages deployment run `49680588969` succeeded. Live changed JavaScript/CSS and the empty production character index match the checkpoint; synthetic records and development tooling remain unpublished. The 129-criterion register remains at 121 engineering passes and eight product-owner criteria pending.
+- The accepted populated-Dossier physical-device deferral to DP-03.7, with consolidated experience validation in DP-03.9, remains in effect; `DP035-AC-060` is still pending. Post-deployment certification details are in [PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md).
+- DP-03.6 has not begun and remains subject to separate authorization.
 - See [PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md) for the consolidated evidence, limitations and authorization conditions.
+
+## DP-03.6.0 Shared Section Architecture and Design Reconciliation
+- The architecture assessment verified the existing Datapad shell, Personal Archives controller/repository boundary, character schema and runtime validator, Personal Dossier renderer, section navigation, reconstruction lifecycle, scrollbar and structured-list presentation.
+- The detailed machine JSON Schema, runtime validator and documentation for Personal History do not currently agree on its object-versus-array shape; this is documented as a separate schema reconciliation dependency.
+- The seven optional sections are reconciled against their intended experience and existing data model. Personal History is recommended as DP-03.6.1.
+- Shared candidate components are limited to demonstrated needs: section heading shell, narrative, field group, record collection, date, status/empty state and optional media patterns.
+- Renderer integration preserves controller-owned navigation, record retrieval and validation, Datapad shell ownership and presentation readiness.
+- No optional-section renderer, speculative shared runtime component, schema change, artwork change or Scrapbook change was implemented.
+- The DP-03.6.0 register is in [PERSONAL_ARCHIVES_DP0360_ACCEPTANCE.md](./PERSONAL_ARCHIVES_DP0360_ACCEPTANCE.md); the full assessment is in [PERSONAL_ARCHIVES_DP036_ARCHITECTURE_RECONCILIATION.md](./PERSONAL_ARCHIVES_DP036_ARCHITECTURE_RECONCILIATION.md).
+- Product-owner architecture acceptance is complete. DP-03.6.1 implementation remains separately unstarted and requires later authorization.
+
+## DP-03.6.0.1 Character Data Contract Reconciliation
+- DP-03.6.0 architecture reconciliation is accepted. The incremental implementation approach remains authoritative.
+- Personal History machine-schema, runtime and documentation representations are reconciled without changing schema version `1`.
+- The machine schema now describes detailed competencies, augmentations, equipment, connections, personal notes and photographs.
+- Runtime validation now covers the corresponding optional fields, partial dates and technical specification objects.
+- Ajv is a development-only JSON Schema 2020-12 test dependency; production JavaScript remains dependency-free for character validation.
+- Complete regression passes with 144 unit tests, 400 Playwright passes, 224 configured skips and zero failures across six projects.
+- The reconciliation is documented in [PERSONAL_ARCHIVES_DP03601_IMPLEMENTATION_REPORT.md](./PERSONAL_ARCHIVES_DP03601_IMPLEMENTATION_REPORT.md) and [PERSONAL_ARCHIVES_DP03601_ACCEPTANCE.md](./PERSONAL_ARCHIVES_DP03601_ACCEPTANCE.md).
+- DP-03.6.0.1-R1 finalizes legacy removal and exact partial-date combinations. Legacy Personal History support is rejected, and only complete, year/month, year-only, month/day and month-only dates are accepted.
+- Product-owner general and R1 acceptance is complete.
+- R1 verification passes with 150 unit tests, 400 Playwright passes, 224 configured skips and zero failures.
+- No optional section renderer, character record, artwork or cross-character navigation was implemented.
+- Product-owner data-contract acceptance is complete. DP-03.6.1 implementation is authorized.
+
+## DP-03.6.1 Personal History implementation
+- Mara Kestrel is used only as a development-only representative fixture.
+- A character-independent Personal History renderer presents narrative paragraphs and authored historical records.
+- Complete and partial dates use the approved deterministic format; no omitted component is fabricated.
+- Event photographs preserve aspect ratio and use local inaccessible-media fallback through compact thumbnails and the reusable Datapad Media Viewer.
+- Complete DP-03.6.1-R1 regression passes with 152 unit tests, 411 Playwright passes, 255 configured skips and zero failures across six projects.
+- Visual evidence and a local Mara review entry are documented in [PERSONAL_ARCHIVES_DP361_IMPLEMENTATION_REPORT.md](./PERSONAL_ARCHIVES_DP361_IMPLEMENTATION_REPORT.md).
+- Product-owner desktop, portrait, landscape and physical-device experience acceptance remains pending.
+
+## DP-03.6.1-R1 Historical Photography and Datapad Media Viewer
+- Inline historical photographs are compact interactive thumbnails: 160 × 120 CSS pixels maximum on desktop and 120 × 100 on mobile portrait.
+- A reusable Datapad Media Viewer preserves housing, contains the photograph with `object-fit: contain`, and restores exact Personal History scroll/focus on close.
+- Escape closes only the viewer; physical Home closes the viewer and navigates Home; Datapad dismissal clears all media state.
+- Complete local regression passes with 152 unit, 411 Playwright, 255 skips and zero failures.
+- Ten isolated R1 captures are available in `visual-candidates/generated/2026-12-17T19-48-39-832Z-1153872-3nl17q/`.
+- Product-owner R1 visual and physical-device acceptance remains pending.
+- Review evidence refinement preserves complete housing, representative existing photographs, original-resolution gallery presentation and actual broken-media demonstration.
 
 ## Portrait-first mobile experience policy
 - The approved project-wide portrait-first policy is registered in [PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md](./PROJECT_RESPONSIVE_EXPERIENCE_POLICY.md).
@@ -212,3 +257,9 @@ Automated testing accompanies every development phase. Phase 9 does not defer te
 - DP034-TD-001, VR-TD-002 and VR-TD-003 are closed; CWN-KI-001 remains open as an accepted non-blocking risk outside CI-03 remediation.
 - The successful owner-dispatched Pages verification of checkpoint `0117622a` completes DP-03.4 deployment certification. The earlier failed deployment and controlled retry remain preserved.
 - DP-03.5 engineering is complete and in consolidated certification preparation; product-owner acceptance remains pending. DP-03.6 remains unstarted and requires separate authorization.
+
+## DP-03.6.1 consolidated certification preparation — 2026-12-18
+- Final Personal History and Datapad Media Viewer visual presentation is approved; the authorized visual criteria are synchronized in the DP-03.6.1 acceptance registers.
+- Engineering implementation remains within Personal History and its development-only review/capture tooling. No other optional renderer or future-phase work is authorized by this checkpoint.
+- The proposed checkpoint is not committed, pushed or deployed. Product-owner interactive and physical-device criteria remain pending; see the consolidated certification report.
+- `DP361-CERT-001` tracks explicit Media Viewer lifecycle automation gaps as open, non-blocking checkpoint risk. `CWN-KI-001` remains open and non-blocking.

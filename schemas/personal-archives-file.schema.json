@@ -93,13 +93,13 @@
       "additionalProperties": false,
       "properties": {
         "personal-dossier": { "type": "object" },
-        "personal-history": { "$ref": "#/definitions/statusCollection" },
-        "competencies": { "$ref": "#/definitions/statusCollection" },
-        "augmentations": { "$ref": "#/definitions/statusCollection" },
-        "equipment": { "$ref": "#/definitions/statusCollection" },
-        "connections": { "$ref": "#/definitions/statusCollection" },
-        "personal-notes": { "$ref": "#/definitions/statusCollection" },
-        "photographs": { "$ref": "#/definitions/statusCollection" }
+        "personal-history": { "$ref": "#/definitions/personalHistory" },
+        "competencies": { "$ref": "#/definitions/competencyCollection" },
+        "augmentations": { "$ref": "#/definitions/augmentationCollection" },
+        "equipment": { "$ref": "#/definitions/equipmentCollection" },
+        "connections": { "$ref": "#/definitions/connectionCollection" },
+        "personal-notes": { "$ref": "#/definitions/personalNoteCollection" },
+        "photographs": { "$ref": "#/definitions/photographCollection" }
       }
     },
     "statusCollection": {
@@ -109,6 +109,234 @@
       "properties": {
         "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
         "value": { "type": "array" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "enum": ["available", "incomplete"] } }, "required": ["status"] },
+          "then": { "required": ["value"] }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["missing", "unknown", "withheld", "none", "not-applicable"] } }, "required": ["status"] },
+          "then": { "not": { "required": ["value"] } }
+        }
+      ]
+    },
+    "partialDate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "year": { "type": "integer", "minimum": 1, "maximum": 9999 },
+        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "day": { "type": "integer", "minimum": 1, "maximum": 31 }
+      },
+      "oneOf": [
+        { "required": ["year", "month", "day"], "not": { "anyOf": [{ "required": ["status"] }] } },
+        { "required": ["year", "month"], "not": { "required": ["day"] } },
+        { "required": ["year"], "not": { "anyOf": [{ "required": ["month"] }, { "required": ["day"] }] } },
+        { "required": ["month", "day"], "not": { "required": ["year"] } },
+        { "required": ["month"], "not": { "anyOf": [{ "required": ["year"] }, { "required": ["day"] }] } }
+      ]
+    },
+    "personalHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "narrative": { "$ref": "#/definitions/narrativeEnvelope" },
+        "events": { "$ref": "#/definitions/historyEventCollection" }
+      }
+    },
+    "narrativeEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": { "type": "array", "items": { "type": "string", "pattern": "\\S" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "enum": ["available", "incomplete"] } }, "required": ["status"] }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "status": { "enum": ["missing", "unknown", "withheld", "none", "not-applicable"] } }, "required": ["status"] }, "then": { "not": { "required": ["value"] } } }
+      ]
+    },
+    "historyEventCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "description"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "title": { "type": "string", "pattern": "\\S" },
+              "description": { "type": "array", "items": { "type": "string", "pattern": "\\S" } },
+              "date": { "$ref": "#/definitions/partialDate" },
+              "photographs": { "type": "array", "items": { "$ref": "#/definitions/artworkReference" } }
+            }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "enum": ["available", "incomplete"] } }, "required": ["status"] }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "status": { "enum": ["missing", "unknown", "withheld", "none", "not-applicable"] } }, "required": ["status"] }, "then": { "not": { "required": ["value"] } } }
+      ]
+    },
+    "competencyCollection": {
+      "allOf": [{ "$ref": "#/definitions/statusCollection" }],
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "category", "description"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "name": { "type": "string", "pattern": "\\S" },
+              "category": { "type": "string", "pattern": "\\S" },
+              "description": { "type": "string", "pattern": "\\S" },
+              "specializations": { "type": "array", "items": { "type": "string", "pattern": "\\S" } },
+              "proficiency": { "type": "string", "pattern": "\\S" },
+              "rating": { "type": "object", "additionalProperties": true },
+              "icon": { "$ref": "#/definitions/artworkReference" }
+            }
+          }
+        }
+      }
+    },
+    "augmentationCollection": {
+      "allOf": [{ "$ref": "#/definitions/statusCollection" }],
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "category", "description"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "name": { "type": "string", "pattern": "\\S" },
+              "category": { "type": "string", "pattern": "\\S" },
+              "bodyLocation": { "type": "string", "pattern": "\\S" },
+              "description": { "type": "string", "pattern": "\\S" },
+              "capabilities": { "type": "array", "items": { "type": "string", "pattern": "\\S" } },
+              "manufacturer": { "type": "string", "pattern": "\\S" },
+              "model": { "type": "string", "pattern": "\\S" },
+              "condition": { "type": "string", "pattern": "\\S" },
+              "photograph": { "$ref": "#/definitions/artworkReference" },
+              "technicalSpecifications": { "type": "object", "additionalProperties": true }
+            }
+          }
+        }
+      }
+    },
+    "equipmentCollection": {
+      "allOf": [{ "$ref": "#/definitions/statusCollection" }],
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "category", "description"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "name": { "type": "string", "pattern": "\\S" },
+              "category": { "type": "string", "pattern": "\\S" },
+              "description": { "type": "string", "pattern": "\\S" },
+              "manufacturer": { "type": "string", "pattern": "\\S" },
+              "model": { "type": "string", "pattern": "\\S" },
+              "photograph": { "$ref": "#/definitions/artworkReference" },
+              "quantity": { "type": "integer", "minimum": 0 },
+              "condition": { "type": "string", "pattern": "\\S" },
+              "technicalSpecifications": { "type": "object", "additionalProperties": true }
+            }
+          }
+        }
+      }
+    },
+    "connectionCollection": {
+      "allOf": [{ "$ref": "#/definitions/statusCollection" }],
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "relationship", "description"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "name": { "type": "string", "pattern": "\\S" },
+              "relationship": { "type": "string", "pattern": "\\S" },
+              "organization": { "type": "string", "pattern": "\\S" },
+              "description": { "type": "string", "pattern": "\\S" },
+              "identityMark": { "$ref": "#/definitions/artworkReference" },
+              "portrait": { "$ref": "#/definitions/artworkReference" },
+              "personalFileReference": { "$ref": "#/definitions/identifier" }
+            }
+          }
+        }
+      }
+    },
+    "personalNoteCollection": {
+      "allOf": [{ "$ref": "#/definitions/statusCollection" }],
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "narrative"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "title": { "type": "string", "pattern": "\\S" },
+              "date": { "$ref": "#/definitions/partialDate" },
+              "author": { "type": "string", "pattern": "\\S" },
+              "narrative": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "\\S" } },
+              "category": { "type": "string", "pattern": "\\S" }
+            }
+          }
+        }
+      }
+    },
+    "photographCollection": {
+      "allOf": [{ "$ref": "#/definitions/statusCollection" }],
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["available", "incomplete", "missing", "unknown", "withheld", "none", "not-applicable"] },
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "photograph", "alt"],
+            "properties": {
+              "id": { "$ref": "#/definitions/identifier" },
+              "photograph": { "$ref": "#/definitions/artworkReference" },
+              "thumbnail": { "$ref": "#/definitions/artworkReference" },
+              "caption": { "type": "string", "pattern": "\\S" },
+              "date": { "$ref": "#/definitions/partialDate" },
+              "location": { "type": "string", "pattern": "\\S" },
+              "description": { "type": "string", "pattern": "\\S" },
+              "alt": { "type": "string", "pattern": "\\S" },
+              "scrapbookReference": { "type": "string", "pattern": "\\S" }
+            }
+          }
+        }
       }
     },
     "systemExtensions": {

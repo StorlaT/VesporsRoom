@@ -161,11 +161,16 @@ test('DP-034-101 published selection retrieves one record and supports section/b
   await expect(page.getByText('WITHHELD', { exact: true }).first()).toBeVisible();
   expect(fileRequests).toEqual(['/data/characters/ember-test.json']);
 
-  await page.getByRole('button', { name: 'Personal History' }).click();
+  const selector = page.getByRole('combobox', { name: 'Personal File section' });
+  if (await selector.isVisible()) {
+    await selector.selectOption('personal-history');
+  } else {
+    await page.getByRole('button', { name: 'Personal History' }).click();
+  }
   await expect(page.getByRole('heading', { name: 'Personal History' })).toBeVisible();
   await expect(page.locator('.personal-archives__section-button[aria-current="page"]'))
     .toHaveText('Personal History');
-  await expect(page.getByText('INCOMPLETE INFORMATION')).toBeVisible();
+  await expect(page.getByText('NO RECORDS FOUND')).toBeVisible();
 
   await page.getByRole('button', { name: 'Back to Character Directory' }).click();
   await expect(page.getByRole('button', { name: 'Ember Test' })).toBeFocused();
@@ -185,6 +190,153 @@ async function assertSectionOrder(page) {
     'Photographs'
   ]);
 }
+
+test('DP0361-101 Personal History renders safe biography and authored historical records', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium' && testInfo.project.name !== 'Mobile Chromium', 'Personal History representative Chromium scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(
+    page,
+    '**/data/characters/mara-kestrel.json',
+    'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json'
+  );
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+  await page.locator('[data-section-control]').first().waitFor({ state: 'attached' });
+  if (testInfo.project.name.includes('Mobile')) {
+    await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  } else {
+    await page.getByRole('button', { name: 'Personal History' }).click();
+  }
+
+  await expect(page.getByRole('heading', { name: 'Biography' })).toBeVisible();
+  await expect(page.locator('.personal-history__biography p')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Historical Records' })).toBeVisible();
+  await expect(page.locator('.personal-history__event')).toHaveCount(5);
+
+  const dates = await page.locator('.personal-history__event-date').allTextContents();
+  expect(dates).toEqual([
+    '17 March 2091',
+    'August 2094',
+    '2096',
+    '3 November',
+    'May'
+  ]);
+  await expect(page.locator('.personal-history__event-image').first()).toBeVisible();
+  await expect(page.locator('.personal-history__event').first()).toContainText('Arrival in the Meridian Ward');
+  await expect(page.locator('.personal-archives__section-content')).toBeVisible();
+});
+
+test('DP0361-R1-101 Media Viewer opens, closes with Escape and restores content focus', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Media viewer desktop lifecycle scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(page, '**/data/characters/mara-kestrel.json', 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+  await page.getByRole('button', { name: 'Personal History' }).click();
+
+  const thumbnail = page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' });
+  await expect(thumbnail).toBeVisible();
+  const box = await thumbnail.boundingBox();
+  expect(box.width).toBeLessThanOrEqual(160);
+  expect(box.height).toBeLessThanOrEqual(120);
+  await expect(page.locator('.personal-history__event-thumbnail-indicator').first()).toBeVisible();
+
+  const content = page.locator('.personal-archives__section-content');
+  await content.evaluate((element) => { element.scrollTop = 120; });
+  const beforeScroll = await content.evaluate((element) => element.scrollTop);
+  await thumbnail.evaluate((button) => button.click());
+
+  const viewer = page.getByRole('dialog', { name: 'Arrival in the Meridian Ward photograph' });
+  await expect(viewer).toBeVisible();
+  await expect(page.locator('.personal-archives__section-content')).toBeHidden();
+  const close = page.getByRole('button', { name: 'Close enlarged photograph' });
+  await expect(close).toBeVisible();
+  const closeBox = await close.boundingBox();
+  expect(closeBox.width).toBeGreaterThanOrEqual(44);
+  expect(closeBox.height).toBeGreaterThanOrEqual(44);
+
+  await page.keyboard.press('Escape');
+  await expect(viewer).not.toBeVisible();
+  await expect(thumbnail).toBeFocused();
+  await expect(content).toBeVisible();
+  expect(await content.evaluate((element) => element.scrollTop)).toBe(beforeScroll);
+});
+
+test('DP0361-R1-102 Media Viewer close control and hardware Home lifecycle', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Media viewer Home lifecycle scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(page, '**/data/characters/mara-kestrel.json', 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+  await page.getByRole('button', { name: 'Personal History' }).click();
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await expect(page.getByRole('dialog', { name: 'Arrival in the Meridian Ward photograph' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Close enlarged photograph' }).click();
+  await expect(page.locator('.datapad-media-viewer')).not.toBeVisible();
+
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.getByRole('button', { name: 'Return datapad to home' }).click();
+  await expect(page.locator('.datapad-media-viewer')).not.toBeVisible();
+  await expect(page.getByText('APPLICATION OVERVIEW')).toBeVisible();
+});
+
+test('DP0361-R1-103 Mobile portrait thumbnail and viewer containment', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Mobile media viewer scenario');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(page, '**/data/characters/mara-kestrel.json', 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json');
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+  await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+
+  const thumbnail = page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' });
+  const box = await thumbnail.boundingBox();
+  expect(box.width).toBeLessThanOrEqual(120);
+  expect(box.height).toBeLessThanOrEqual(100);
+
+  await thumbnail.click();
+  const viewer = page.locator('.datapad-media-viewer');
+  await expect(viewer).toBeVisible();
+  const viewerBox = await viewer.boundingBox();
+  expect(viewerBox.width).toBeGreaterThan(0);
+  expect(viewerBox.height).toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'Close enlarged photograph' })).toBeVisible();
+});
+
+test('DP0361-102 Personal History remains contained in portrait and landscape', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.includes('Mobile'), 'Personal History responsive scenario');
+  await routeFixture(page, '**/data/characters.json', 'tests/fixtures/personal-archives/dp035-r1-directory.json');
+  await routeFixture(
+    page,
+    '**/data/characters/mara-kestrel.json',
+    'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json'
+  );
+
+  await openArchives(page);
+  await openSyntheticRecord(page, 'Mara Kestrel');
+  await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  await expect(page.locator('.personal-history')).toBeVisible();
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+    { width: 390, height: 844 }
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(page.locator('.personal-history')).toBeVisible();
+    expect(await page.locator('.personal-archives__content').evaluate((content) => (
+      content.scrollWidth <= content.clientWidth
+    ))).toBe(true);
+  }
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
 
 test('DP-034-013 through DP-034-018 responsive selector preserves section, focus and fetched record', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.includes('Mobile') && testInfo.project.name !== 'Desktop Chromium', 'Responsive Personal File scenario');

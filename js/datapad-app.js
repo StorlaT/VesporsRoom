@@ -10,6 +10,8 @@ import { SystemActivityController, SYSTEM_ACTIVITY_MESSAGES } from './system-act
 import { DigitalReconstructionEngine } from './digital-reconstruction.js';
 import { getPresentationTiming, selectPresentationProfile } from './presentation-timing.js';
 import { createPersonalDossier } from './personal-dossier-renderer.js';
+import { createPersonalHistory } from './personal-history-renderer.js';
+import { DatapadMediaViewer } from './datapad-media-viewer.js';
 
 const SECTION_STATUS_LABELS = Object.freeze({
   available: 'SECTION DATA PRESENT',
@@ -49,6 +51,10 @@ export class DatapadApp {
     this.presentationReady = false;
     this.archivesDataReady = null;
     this.sectionNavigationFocus = null;
+    this.mediaViewer = new DatapadMediaViewer();
+    this.mediaViewerState = null;
+    this.handleMediaOpen = (event) => this.openMediaViewer(event.detail);
+    document.addEventListener('datapad-media-open', this.handleMediaOpen);
     this.portraitStatusObserver = typeof ResizeObserver === 'function'
       ? new ResizeObserver(() => this.syncPortraitStatusGeometry())
       : null;
@@ -110,6 +116,17 @@ export class DatapadApp {
 
   activate() {
     const previousState = this.state;
+    if (this.mediaViewer.isOpen()) {
+      this.closeMediaViewer({ restoreFocus: false });
+      this.state = 'active';
+      this.destination = 'home';
+      this.personalArchives.invalidate();
+      this.reconstruction.cancel();
+      this.presentationReady = false;
+      this.archivesDataReady = null;
+      this.render();
+      return 'active';
+    }
     const transition = transitionDatapadState(this.state);
     this.state = transition.state;
     this.destination = transition.destination;
@@ -126,6 +143,7 @@ export class DatapadApp {
 
   navigate(destination) {
     if (this.state !== 'active') return;
+    if (this.mediaViewer.isOpen()) this.closeMediaViewer({ restoreFocus: false });
     const transition = transitionDatapadState(this.state, destination, 'navigate');
     this.destination = transition.destination;
 
@@ -182,6 +200,7 @@ export class DatapadApp {
   }
 
   reset() {
+    if (this.mediaViewer.isOpen()) this.closeMediaViewer({ restoreFocus: false });
     const transition = transitionDatapadState(this.state, 'home', 'reset');
     this.state = transition.state;
     this.destination = transition.destination;
@@ -487,6 +506,9 @@ export class DatapadApp {
     if (sectionId === 'personal-dossier') {
       return createPersonalDossier(record);
     }
+    if (sectionId === 'personal-history') {
+      return createPersonalHistory(record);
+    }
     const preview = document.createElement('div');
     preview.className = 'personal-archives__section-preview';
 
@@ -665,7 +687,82 @@ export class DatapadApp {
     return fallback;
   }
 
+  openMediaViewer(detail) {
+    if (!detail?.src || this.mediaViewer.isOpen()) return false;
+    const content = this.applicationHost?.querySelector('.personal-archives__section-content');
+    this.mediaViewerState = {
+      characterId: this.personalArchives.selectedCharacterId,
+      sectionId: this.personalArchives.selectedSectionId,
+      contentScrollTop: content?.scrollTop || 0,
+      initiator: detail.initiator instanceof HTMLElement ? detail.initiator : null
+    };
+
+    const element = this.mediaViewer.open({
+      src: detail.src,
+      alt: detail.alt,
+      initiator: detail.initiator,
+      onClose: () => this.restoreMediaViewer()
+    });
+    if (!this.applicationElement || !element) return false;
+    this.applicationHost.hidden = true;
+    this.applicationHost.style.display = 'none';
+    this.applicationHost.inert = true;
+    this.applicationHost.setAttribute('aria-hidden', 'true');
+    if (this.activityElement) this.activityElement.hidden = true;
+    this.applicationElement.append(element);
+    requestAnimationFrame(() => this.mediaViewer.focusClose());
+    return true;
+  }
+
+  closeMediaViewer(options = {}) {
+    if (!this.mediaViewer.isOpen()) return false;
+    const restoreFocus = options.restoreFocus !== false;
+    if (!restoreFocus) {
+      this.mediaViewerState = null;
+      this.mediaViewer.close({ restoreFocus: false });
+      this.applicationHost.hidden = false;
+      this.applicationHost.style.removeProperty('display');
+      this.applicationHost.inert = false;
+      this.applicationHost.removeAttribute('aria-hidden');
+      if (this.activityElement) this.activityElement.hidden = false;
+      return true;
+    }
+    this.mediaViewer.close();
+    return true;
+  }
+
+  restoreMediaViewer() {
+    const state = this.mediaViewerState;
+    this.mediaViewerState = null;
+    if (this.applicationHost) {
+      this.applicationHost.hidden = false;
+      this.applicationHost.style.removeProperty('display');
+      this.applicationHost.inert = false;
+      this.applicationHost.removeAttribute('aria-hidden');
+    }
+    if (this.activityElement) this.activityElement.hidden = false;
+    if (state) {
+      const content = this.applicationHost?.querySelector('.personal-archives__section-content');
+      if (content) content.scrollTop = state.contentScrollTop;
+      requestAnimationFrame(() => {
+        const restoredContent = this.applicationHost?.querySelector('.personal-archives__section-content');
+        if (restoredContent) restoredContent.scrollTop = state.contentScrollTop;
+        if (state.initiator?.isConnected) {
+          state.initiator.focus({ preventScroll: true });
+        }
+      });
+    }
+  }
+
+  isMediaViewerOpen() {
+    return this.mediaViewer.isOpen();
+  }
+
   handleResize() {
+    if (this.mediaViewer.isOpen()) {
+      this.mediaViewer.handleResize();
+      return;
+    }
     const active = document.activeElement;
     const activeControl = active instanceof HTMLElement && active.matches('[data-section-control]')
       ? active

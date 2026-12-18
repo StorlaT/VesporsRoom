@@ -184,3 +184,19 @@ The approved portrait-first mobile experience policy is documented in [PROJECT_R
 - Character and section state, navigation state and reconstruction behavior remain preserved across orientation changes.
 - Existing hardware geometry and application shell remain unchanged.
 - Adaptive fullscreen presentation is deferred and has not been authorized for implementation.
+
+## DP-03.6.1 approved Personal History and Media Viewer presentation
+
+The product owner approved the final Personal History and Datapad Media Viewer visual presentation on 2026-12-18. These approved standards apply to Personal History and this viewer integration; they are not default dimensions or presentation requirements for unrelated future section media.
+
+- Present the biographical narrative before structured Historical Records.
+- Preserve authored event-array order; do not sort or infer chronology.
+- Use the approved complete and partial date formats without inventing omitted components.
+- Preserve existing typography and subtle record separation.
+- Bound desktop historical thumbnails by 160 × 120 CSS pixels and mobile portrait thumbnails by 120 × 100 CSS pixels.
+- Preserve source-image aspect ratios and show a visible, accessible enlargement indicator.
+- Use the reusable Datapad Media Viewer within the full usable Datapad screen, over a near-black background, with centred contain-style image scaling and an upper-right close control.
+- Preserve Datapad housing and conceal the underlying application interface while the viewer is open.
+- Restore the underlying Personal History scroll position and initiating keyboard focus when the viewer closes.
+
+Future integrations may choose presentation appropriate to their section requirements. Reuse of the viewer does not impose these historical thumbnail bounds or typography on unrelated media.

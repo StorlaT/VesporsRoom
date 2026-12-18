@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import Ajv2020 from 'ajv/dist/2020.js';
 
 import {
   PERSONAL_ARCHIVES_SCHEMA_VERSION,
@@ -17,6 +18,7 @@ import {
   formatPartialDate,
   formatDossierValue
 } from '../../js/personal-dossier-renderer.js';
+import { formatPersonalHistoryDate, HISTORY_STATUS_LABELS } from '../../js/personal-history-renderer.js';
 
 async function fixture(name) {
   const text = await readFile(new URL(`../fixtures/personal-archives/${name}`, import.meta.url), 'utf8');
@@ -25,6 +27,14 @@ async function fixture(name) {
 
 function clone(value) {
   return structuredClone(value);
+}
+
+async function validateWithPersonalFileSchema(record) {
+  const schemaText = await readFile(new URL('../../schemas/personal-archives-file.schema.json', import.meta.url), 'utf8');
+  const schema = JSON.parse(schemaText);
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const validate = ajv.compile(schema);
+  return { valid: validate(record), errors: validate.errors || [] };
 }
 
 test('DP-031-001 schema constants and subsection order are stable', () => {
@@ -165,7 +175,10 @@ test('DP-031-020 disabled subsection content is rejected', async () => {
 test('DP-031-021 enabled empty subsection remains valid', async () => {
   const record = await fixture('minimal-personal-file.json');
   record.sections['personal-history'] = { enabled: true };
-  record.sectionContent['personal-history'] = { status: 'missing' };
+  record.sectionContent['personal-history'] = {
+    narrative: { status: 'missing' },
+    events: { status: 'missing' }
+  };
   assert.equal(validatePersonalFile(record).valid, true);
 });
 
@@ -374,4 +387,180 @@ test('DP035-R2-001 structured collection ordering remains intact', async () => {
     'Kiteglass Signal Collective'
   ]);
   assert.deepEqual(record.identity.aliases.value, ['Kestrel', 'Night Ledger']);
+});
+
+test('DP0361-001 Personal History formats all approved date combinations', () => {
+  assert.equal(formatPersonalHistoryDate({ year: 2048, month: 3, day: 17 }), '17 March 2048');
+  assert.equal(formatPersonalHistoryDate({ year: 2048, month: 3 }), 'March 2048');
+  assert.equal(formatPersonalHistoryDate({ year: 2048 }), '2048');
+  assert.equal(formatPersonalHistoryDate({ month: 3, day: 17 }), '17 March');
+  assert.equal(formatPersonalHistoryDate({ month: 3 }), 'March');
+  assert.equal(formatPersonalHistoryDate({}), HISTORY_STATUS_LABELS.unknown);
+});
+
+test('DP0361-002 Mara Kestrel fixture provides representative Personal History data', async () => {
+  const record = await fixture('dp035-r1-mara-kestrel.json');
+  assert.equal(validatePersonalFile(record).valid, true);
+  const history = record.sectionContent['personal-history'];
+  assert.equal(history.narrative.status, 'available');
+  assert.equal(history.narrative.value.length, 3);
+  assert.equal(history.events.status, 'available');
+  assert.equal(history.events.value.length, 5);
+  assert.equal(history.events.value[0].photographs.length, 1);
+  assert.equal(history.events.value[4].date.month, 5);
+});
+
+test('DP03601-001 machine schema accepts the reconciled fully populated Personal File', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  const runtime = validatePersonalFile(record);
+  const machine = await validateWithPersonalFileSchema(record);
+  assert.equal(runtime.valid, true, JSON.stringify(runtime.errors));
+  assert.equal(machine.valid, true, JSON.stringify(machine.errors));
+});
+
+test('DP03601-002 machine schema accepts existing minimal and partial Personal Files', async () => {
+  for (const name of ['minimal-personal-file.json', 'partially-populated-personal-file.json']) {
+    const record = await fixture(name);
+    assert.equal(validatePersonalFile(record).valid, true);
+    const machine = await validateWithPersonalFileSchema(record);
+    assert.equal(machine.valid, true, JSON.stringify(machine.errors));
+  }
+});
+
+test('DP03601-R1-001 authoritative Personal History object remains valid', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  assert.equal(validatePersonalFile(record).valid, true);
+  assert.equal((await validateWithPersonalFileSchema(record)).valid, true);
+});
+
+test('DP03601-R1-002 legacy Personal History status collection is rejected', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent['personal-history'] = { status: 'missing' };
+  const runtime = validatePersonalFile(record);
+  assert.ok(runtime.errors.some((error) => error.code === 'PA_LEGACY_PERSONAL_HISTORY'));
+  assert.equal((await validateWithPersonalFileSchema(record)).valid, false);
+});
+
+test('DP03601-004 Personal History invalid narrative and event data are rejected by runtime', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent['personal-history'].narrative = { status: 'available', value: [''] };
+  record.sectionContent['personal-history'].events.value[0].date = { month: 13 };
+  const result = validatePersonalFile(record);
+  assert.ok(result.errors.some((error) => error.code === 'PA_INVALID_NARRATIVE'));
+  assert.ok(result.errors.some((error) => error.code === 'PA_INVALID_DATE_MONTH'));
+});
+
+test('DP03601-005 partial dates may omit unspecified year components', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent['personal-history'].events.value[0].date = { month: 5, day: 14 };
+  assert.equal(validatePersonalFile(record).valid, true);
+  const machine = await validateWithPersonalFileSchema(record);
+  assert.equal(machine.valid, true, JSON.stringify(machine.errors));
+});
+
+test('DP03601-R1-003 approved partial-date combinations remain valid', async () => {
+  const combinations = [
+    { year: 2096, month: 2, day: 29 },
+    { year: 2096, month: 4 },
+    { year: 2096 },
+    { month: 2, day: 29 },
+    { month: 4 }
+  ];
+  for (const date of combinations) {
+    const record = await fixture('fully-populated-personal-file.json');
+    record.sectionContent['personal-history'].events.value[0].date = date;
+    assert.equal(validatePersonalFile(record).valid, true, JSON.stringify(date));
+    assert.equal((await validateWithPersonalFileSchema(record)).valid, true, JSON.stringify(date));
+  }
+});
+
+test('DP03601-R1-004 unsupported partial-date combinations are rejected', async () => {
+  const combinations = [{ day: 14 }, { year: 2096, day: 14 }, {}];
+  for (const date of combinations) {
+    const record = await fixture('fully-populated-personal-file.json');
+    record.sectionContent['personal-history'].events.value[0].date = date;
+    const runtime = validatePersonalFile(record);
+    assert.equal(runtime.valid, false, JSON.stringify(date));
+    assert.equal((await validateWithPersonalFileSchema(record)).valid, false, JSON.stringify(date));
+  }
+});
+
+test('DP03601-R1-005 calendar-aware and unknown-year dates are validated', async () => {
+  const invalidDates = [
+    { year: 2096, month: 2, day: 30 },
+    { year: 2097, month: 2, day: 29 },
+    { month: 2, day: 30 },
+    { month: 4, day: 31 },
+    { month: 13, day: 1 },
+    { year: 2096, month: 2, day: 29 }
+  ];
+  for (const date of invalidDates.slice(0, 5)) {
+    const record = await fixture('fully-populated-personal-file.json');
+    record.sectionContent['personal-history'].events.value[0].date = date;
+    assert.equal(validatePersonalFile(record).valid, false, JSON.stringify(date));
+  }
+  for (const date of [invalidDates[5], { month: 2, day: 29 }]) {
+    const record = await fixture('fully-populated-personal-file.json');
+    record.sectionContent['personal-history'].events.value[0].date = date;
+    assert.equal(validatePersonalFile(record).valid, true, JSON.stringify(date));
+  }
+});
+
+test('DP03601-R1-006 omitted date components are preserved', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent['personal-history'].events.value[0].date = { month: 5, day: 14 };
+  const date = record.sectionContent['personal-history'].events.value[0].date;
+  assert.equal(Object.prototype.hasOwnProperty.call(date, 'year'), false);
+  assert.equal(validatePersonalFile(record).valid, true);
+  assert.deepEqual(date, { month: 5, day: 14 });
+});
+
+test('DP03601-006 detailed optional-section structures remain valid', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent.competencies.value[0].rating = { system: 'synthetic', value: 7 };
+  record.sectionContent.augmentations = { status: 'available', value: [{
+    id: 'synthetic-augmentation',
+    name: 'Synthetic Augmentation',
+    category: 'Interface',
+    bodyLocation: 'Neural',
+    description: 'Synthetic validation data.',
+    capabilities: ['Data relay'],
+    manufacturer: 'Synthetic',
+    model: 'Model 1',
+    condition: 'Stable',
+    technicalSpecifications: { interface: 'test' }
+  }] };
+  record.sectionContent.equipment.value[0].technicalSpecifications = { mass: '1 kg' };
+  record.sectionContent.connections.value[0].identityMark = 'assets/datapad/characters/halcyon-test/emblem.webp';
+  record.sectionContent['personal-notes'].value[0].title = 'Test Note';
+  record.sectionContent.photographs.value[0].date = { year: 2096 };
+  assert.equal(validatePersonalFile(record).valid, true);
+  const machine = await validateWithPersonalFileSchema(record);
+  assert.equal(machine.valid, true, JSON.stringify(machine.errors));
+});
+
+test('DP03601-007 optional-section invalid types are rejected consistently', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent.competencies.value[0].specializations = [1];
+  record.sectionContent.augmentations.value = [{
+    id: 'bad-augmentation',
+    name: 'Bad Augmentation',
+    category: 'Interface',
+    description: 'Synthetic invalid data.',
+    technicalSpecifications: 'not-an-object'
+  }];
+  record.sectionContent.photographs.value[0].photograph = 'https://example.com/photo.webp';
+  const result = validatePersonalFile(record);
+  assert.ok(result.errors.some((error) => error.code === 'PA_INVALID_STRING_ARRAY'));
+  assert.ok(result.errors.some((error) => error.code === 'PA_TYPE_OBJECT'));
+  assert.ok(result.errors.some((error) => error.code === 'PA_INVALID_ASSET_PATH'));
+});
+
+test('DP03601-008 withheld and missing collection values remain forbidden', async () => {
+  const record = await fixture('fully-populated-personal-file.json');
+  record.sectionContent.equipment = { status: 'withheld', value: [] };
+  record.sectionContent.photographs = { status: 'missing', value: [] };
+  const result = validatePersonalFile(record);
+  assert.ok(result.errors.some((error) => error.code === 'PA_STATUS_VALUE_FORBIDDEN'));
+  assert.equal((await validateWithPersonalFileSchema(record)).valid, false);
 });

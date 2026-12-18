@@ -18,10 +18,12 @@
     "test:regression": "npm run test:unit && playwright test tests/functional tests/integration tests/accessibility tests/visual/visual.spec.js",
     "test": "npm run test:regression",
     "visual:capture": "node ci-artifacts/run-visual-capture.cjs",
-    "review:dp035": "node ci-artifacts/serve-dp035-review.cjs"
+    "review:dp035": "node ci-artifacts/serve-dp035-review.cjs",
+    "review:dp361": "node ci-artifacts/serve-dp361-review.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "ajv": "^8.20.0",
     "axe-core": "^4.14.1"
   },
   "author": "Hollowquill Studios",

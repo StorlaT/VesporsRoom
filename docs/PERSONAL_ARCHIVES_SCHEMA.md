@@ -102,7 +102,20 @@ Use a partial-date string in ISO-8601-compatible components:
 { "year": 2098, "month": 5, "day": 14 }
 ```
 
-Omitted components indicate partial dates. Invalid combinations require rejection.
+Omitted components indicate partial dates. Only these combinations are supported:
+
+| Year | Month | Day | Valid |
+|---|---|---|---|
+| Present | Present | Present | Yes |
+| Present | Present | Absent | Yes |
+| Present | Absent | Absent | Yes |
+| Absent | Present | Present | Yes |
+| Absent | Present | Absent | Yes |
+| Absent | Absent | Present | No |
+| Present | Absent | Present | No |
+| Absent | Absent | Absent | No |
+
+The JSON Schema performs structural type/range validation. Runtime validation performs calendar-aware semantic validation, including leap years. February 29 is permitted when the year is unknown. The synthetic leap year used for unknown-year February 29 validation is never persisted or presented.
 
 ## Height representation
 Prefer one explicit unit plus a stable internal number:
@@ -132,6 +145,8 @@ Implementation may support an explicitly approved optional `feetInches` property
   }
 }
 ```
+
+The machine-readable JSON Schema and runtime validator support only this narrative/events object form for Personal History. Legacy top-level status collections are rejected. Schema version remains `1`.
 
 ## Competencies
 

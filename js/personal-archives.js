@@ -28,8 +28,7 @@ export function getSectionContentStatus(record, sectionId) {
   if (sectionId === 'personal-dossier') return 'available';
   const content = record?.sectionContent?.[sectionId];
   if (!content) return 'missing';
-  if (content.status) return content.status;
-  if (sectionId !== 'personal-history') return 'missing';
+  if (sectionId !== 'personal-history') return content.status || 'missing';
 
   const statuses = ['narrative', 'events']
     .map((key) => content[key]?.status)

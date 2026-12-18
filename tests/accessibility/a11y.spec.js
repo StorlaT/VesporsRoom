@@ -122,3 +122,80 @@ test('DP-034-A11Y Personal File navigation is named and has no Axe violations', 
   const results = await runAxe(page);
   expect(results.violations).toEqual([]);
 });
+
+test('DP0361-A11Y Personal History is semantically named and has no Axe violations', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium' && testInfo.project.name !== 'Mobile Chromium', 'Representative Personal History Chromium accessibility scenario');
+  if (testInfo.project.name.includes('Mobile')) {
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await page.route('**/data/characters.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-directory.json',
+    contentType: 'application/json'
+  }));
+  await page.route('**/data/characters/mara-kestrel.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json',
+    contentType: 'application/json'
+  }));
+
+  await page.goto('/');
+  if (testInfo.project.name.includes('Mobile')) {
+    await page.locator('.mobile-header__menu-toggle').click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: 'Datapad' }).click();
+  } else {
+    await page.locator('[data-hotspot-id="datapad"]').click();
+  }
+  await page.locator('.datapad__control').click();
+  await page.getByRole('button', { name: 'Personal Archives' }).click();
+  await page.getByRole('button', { name: 'Mara Kestrel' }).click();
+
+  await page.locator('[data-section-control]').first().waitFor({ state: 'attached' });
+  const portrait = testInfo.project.name.includes('Mobile');
+  if (portrait) {
+    await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  } else {
+    await page.getByRole('button', { name: 'Personal History' }).click();
+  }
+
+  await expect(page.getByRole('heading', { name: 'Biography' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Historical Records' })).toBeVisible();
+  const results = await runAxe(page);
+  expect(results.violations).toEqual([]);
+});
+
+test('DP0361-R1-A11Y Media Viewer is named, contained and keyboard operable', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium' && testInfo.project.name !== 'Mobile Chromium', 'Representative Media Viewer Chromium accessibility scenario');
+  await page.route('**/data/characters.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-directory.json',
+    contentType: 'application/json'
+  }));
+  await page.route('**/data/characters/mara-kestrel.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json',
+    contentType: 'application/json'
+  }));
+
+  await page.goto('/');
+  if (testInfo.project.name.includes('Mobile')) {
+    await page.locator('.mobile-header__menu-toggle').click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: 'Datapad' }).click();
+  } else {
+    await page.locator('[data-hotspot-id="datapad"]').click();
+  }
+  await page.locator('.datapad__control').click();
+  await page.getByRole('button', { name: 'Personal Archives' }).click();
+  await page.getByRole('button', { name: 'Mara Kestrel' }).click();
+
+  if (testInfo.project.name.includes('Mobile')) {
+    await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  } else {
+    await page.getByRole('button', { name: 'Personal History' }).click();
+  }
+
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await expect(page.getByRole('dialog', { name: 'Arrival in the Meridian Ward photograph' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close enlarged photograph' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.datapad-media-viewer')).not.toBeVisible();
+
+  const results = await runAxe(page);
+  expect(results.violations).toEqual([]);
+});

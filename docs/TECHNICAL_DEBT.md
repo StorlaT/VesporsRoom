@@ -22,6 +22,12 @@ The one-job Pages workflow uploads `github-pages-${{ github.run_id }}-${{ github
 
 The upgraded Pages workflow executed both attempts without the previous Node.js 20 action-runtime warning. The six reviewed action references were pinned to Node-24-capable releases and executed successfully. No `[DEP0040]` or `[DEP0169]` warning appeared in the available Pages-run logs; if other runs expose them later, retain them as separate maintenance observations.
 
+## DP361-CERT-001 — Explicit Media Viewer lifecycle test coverage
+
+**Status:** Open — Non-blocking to proposed checkpoint; resolve before interactive/physical-device certification.
+
+The implementation and current tests support the approved Media Viewer behavior, but the available evidence does not explicitly exercise every lifecycle boundary. Add focused automated coverage for exact mobile scroll restoration; opening the viewer during orientation changes; pending image completion/error after close or Datapad dismissal; repeated rapid open/close; and assertions that these actions do not refetch character data or restart reconstruction. This is a verification gap, not an observed production defect. Do not change production behavior or CI-03 infrastructure solely to close this item.
+
 ## Protected known issue
 
 ## DP355-R3-001 — Adaptive fullscreen Datapad presentation

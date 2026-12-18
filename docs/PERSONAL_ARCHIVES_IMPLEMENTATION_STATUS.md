@@ -209,5 +209,51 @@ Application shell, directory rendering, Personal File rendering, subsection navi
 - The baseline R2 fingerprint `7b1fcbccb833d425423a8e92a1005ffeec33425ed19650176c2139191aa7edfe` is preserved as historical implementation evidence. The consolidated report records the current proposed checkpoint manifest and exact file inventory.
 - Production `data/characters.json` remains empty. Synthetic fixtures, review tooling and generated screenshots are excluded from the Pages allowlist and proposed checkpoint as specified in the certification report.
 - The product owner accepted deferring populated-Dossier physical-device validation until DP-03.7, with consolidated experience validation during DP-03.9. The deployed shell and empty Character Directory may be reviewed after deployment; `DP035-AC-060` remains pending.
-- At this pre-checkpoint status snapshot, `main` and `origin/main` remain at CI-03 checkpoint `f6cf07373f3e5063ddac25507737551baf807247`. The owner-authorized commit, push and Pages verification are pending in this snapshot.
-- Certification evidence and the proposed checkpoint inventory are recorded in [PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md) and [PERSONAL_ARCHIVES_DP035_CERTIFICATION_MANIFEST.txt](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_MANIFEST.txt). Product-owner visual and physical-device acceptance remains pending; DP-03.6 has not begun.
+- Conditional checkpoint `b6be7391cc25856131cccc419a2c9d0c92b322e5` is pushed; local and remote `main` align. Hosted regression run `49680588897` passed with 136 unit tests, 400 Playwright passes, 224 configured skips and zero failures across all six browser projects.
+- Pages run `49680588969` deployed successfully. The live changed JavaScript/CSS match the checkpoint; production character data is empty and synthetic fixtures/review tooling are excluded.
+- The 129 DP-03.5 criteria remain 121 engineering passes and eight product-owner criteria pending. The accepted populated-Dossier physical-device deferral to DP-03.7, with consolidated experience validation during DP-03.9, remains in effect; `DP035-AC-060` is pending.
+- Final deployment and hosted-regression evidence, the 39-entry committed-source manifest and 41-file checkpoint inventory are recorded in [PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_PREPARATION.md) and [PERSONAL_ARCHIVES_DP035_CERTIFICATION_MANIFEST.txt](./PERSONAL_ARCHIVES_DP035_CERTIFICATION_MANIFEST.txt). These post-deployment documentation updates remain local and uncommitted. DP-03.6 has not begun and requires separate authorization.
+
+## DP-03.6.1 Personal History implementation
+- A dedicated `personal-history-renderer.js` presents safe biography paragraphs and authored historical records.
+- The approved YMD, YM, Y, MD and M date formats are implemented without invented components.
+- Inline photographs preserve aspect ratio and expose broken-media fallback text.
+- Mara Kestrel fixture data is representative and development-only.
+- Desktop/mobile functional and Axe coverage passes; complete DP-03.6.1-R1 local regression passes with 152 unit tests, 411 Playwright passes, 255 configured skips and zero failures.
+- Product-owner visual and physical-device acceptance remains pending.
+
+## DP-03.6.1-R1 Historical Photography and Datapad Media Viewer
+- Desktop/mobile historical photographs are compact interactive thumbnails with visible enlargement indicators.
+- `DatapadMediaViewer` owns enlargement, loading/failure, close and stale-load cleanup; `DatapadApp` owns integration, scroll/focus restoration and Home/dismissal coordination.
+- Escape closes only the viewer; physical Home and Dismissal clear media state.
+- Complete local regression passes with 152 unit, 411 Playwright, 255 skips and zero failures.
+- Ten R1 visual captures and a product-owner review route are available.
+- Review evidence refinement preserves complete housing, representative existing photographs, original-resolution gallery presentation and actual broken-media fallback demonstration.
+
+## DP-03.6.0 Shared Section Architecture and Design Reconciliation
+- Existing architecture findings, component responsibilities and integration boundaries are recorded in [PERSONAL_ARCHIVES_DP036_ARCHITECTURE_RECONCILIATION.md](./PERSONAL_ARCHIVES_DP036_ARCHITECTURE_RECONCILIATION.md).
+- Existing reusable presentation: shared shell, Personal Archives controller, dossier renderer/status semantics, native scrollbars, structured-list styling and image fallbacks.
+- Genuine gaps: the machine JSON Schema and runtime/documented Personal History shape do not agree; detailed optional-section fields are incompletely represented in the machine schema/runtime contracts; connection navigation and photograph viewer ownership are not implemented.
+- Personal History is recommended as the first future implementation increment. It has the clearest existing narrative/events and partial-date support.
+- Small composable components are recommended only when demonstrated requirements justify extraction. No universal renderer or speculative runtime component was introduced.
+- DP-03.6.0 acceptance is recorded in [PERSONAL_ARCHIVES_DP0360_ACCEPTANCE.md](./PERSONAL_ARCHIVES_DP0360_ACCEPTANCE.md): 55 engineering and product-owner architecture criteria are reconciled and passed under the DP-03.6.0.1 authorization.
+- No schema, validator, Dossier, Datapad, Scrapbook, artwork, character data or CI/CD change was made. No commit, push or deployment occurred. DP-03.6.1 has not begun.
+
+## DP-03.6.0.1 Character Data Contract Reconciliation
+- The Personal History machine JSON Schema discrepancy is corrected and legacy top-level status-collection compatibility is removed.
+- Schema version remains `1`; no character migration or record publication occurred.
+- Machine schema and runtime validation now cover detailed optional-section fields, partial dates and data-status collection rules.
+- Ajv 2020-12 is development-only and is used to execute machine-schema parity tests.
+- Complete R1 verification passes with 150 unit tests and 400 Playwright passes, 224 configured skips and zero failures.
+- Product-owner general DP-03.6.0.1 and R1 acceptance is complete.
+- Production character data remains empty and no optional-section renderer or cross-character navigation was implemented.
+- The reconciliation report and acceptance register are [PERSONAL_ARCHIVES_DP03601_IMPLEMENTATION_REPORT.md](./PERSONAL_ARCHIVES_DP03601_IMPLEMENTATION_REPORT.md) and [PERSONAL_ARCHIVES_DP03601_ACCEPTANCE.md](./PERSONAL_ARCHIVES_DP03601_ACCEPTANCE.md).
+
+## DP-03.6.1 consolidated certification preparation — 2026-12-18
+- Product-owner visual approval is synchronized to `DP361-PO-001`, `DP361-PO-002` and `DP361-PO-004`, and to `DP361-R1-PO-001` through `DP361-R1-PO-003`. No interaction or physical-device criterion is inferred from this approval.
+- DP-03.6.1 has 50 engineering passes, 3 visual acceptances and 2 pending owner criteria (55 total). DP-03.6.1-R1 has 14 engineering passes, 3 visual acceptances and 2 pending owner criteria (19 total).
+- DP-03.5 remains 121/129 accepted with eight owner criteria pending; the combined included activity inventory is 309 criteria, 297 accepted and 12 pending.
+- Complete regression and the exact consolidated source manifest are recorded in [PERSONAL_ARCHIVES_DP361_CONSOLIDATED_CERTIFICATION_PREPARATION.md](./PERSONAL_ARCHIVES_DP361_CONSOLIDATED_CERTIFICATION_PREPARATION.md).
+- Product-owner-approved presentation standards are recorded in [PERSONAL_ARCHIVES_ARCHITECTURE.md](./PERSONAL_ARCHIVES_ARCHITECTURE.md). Portrait-source photography remains unavailable; no source artwork was modified.
+- DP361-CERT-001 records explicit lifecycle automation gaps. It is non-blocking to preparation of the checkpoint, but interaction/physical-device certification remains conditional on its disposition and outstanding owner criteria.
+- `CWN-KI-001` remains Open — Accepted Non-Blocking Risk; no unrelated debt is closed.

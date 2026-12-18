@@ -118,6 +118,22 @@ test('DP-034-010 information statuses remain distinct and explicit empty collect
   assert.equal(getSectionContentStatus({}, 'personal-history'), 'missing');
 });
 
+test('DP03601-R1-007 Personal History status uses narrative and events only', () => {
+  assert.equal(getSectionContentStatus({
+    sectionContent: {
+      'personal-history': {
+        narrative: { status: 'available' },
+        events: { status: 'missing' }
+      }
+    }
+  }, 'personal-history'), 'incomplete');
+  assert.equal(getSectionContentStatus({
+    sectionContent: {
+      'personal-history': { status: 'missing' }
+    }
+  }, 'personal-history'), 'missing');
+});
+
 test('DP-034-011 selected section changes only when the validated section is enabled', async () => {
   const directory = await fixture('dp034-directory.json');
   const records = {

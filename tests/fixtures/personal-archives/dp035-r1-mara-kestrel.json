@@ -27,7 +27,55 @@
   },
   "sectionContent": {
     "personal-dossier": {},
-    "personal-history": { "narrative": { "status": "available", "value": ["Synthetic review profile."] }, "events": { "status": "missing" } },
+    "personal-history": {
+      "narrative": {
+        "status": "available",
+        "value": [
+          "Mara Kestrel grew between the crowded commercial tiers and the older residential wards, learning to read timing, distance and the quiet language of crowded streets.",
+          "Her later work established a reputation for careful counter-intrusion routes, repeatable delivery schedules and exact recovery of information that could not safely remain in ordinary archives.",
+          "This synthetic review profile exists only for Personal History presentation verification and does not establish Mara Kestrel campaign history."
+        ]
+      },
+      "events": {
+        "status": "available",
+        "value": [
+          {
+            "id": "mara-event-arrival",
+            "title": "Arrival in the Meridian Ward",
+            "date": { "year": 2091, "month": 3, "day": 17 },
+            "description": ["Kestrel established a first permanent base in the Meridian Ward and began mapping low-risk courier routes."],
+            "photographs": ["assets/scrapbook/photos/meet-and-greet-original.webp"]
+          },
+          {
+            "id": "mara-event-network",
+            "title": "Independent Network Recorded",
+            "date": { "year": 2094, "month": 8 },
+            "description": ["A repeatable relay network was assembled through several independent courier groups."],
+            "photographs": ["assets/scrapbook/photos/nikolai-original.webp"]
+          },
+          {
+            "id": "mara-event-ledger",
+            "title": "Night Ledger Recovery",
+            "date": { "year": 2096 },
+            "description": ["The Night Ledger recovery introduced a new archive practice built around verification rather than retention."],
+            "photographs": ["assets/scrapbook/photos/via-original.webp"]
+          },
+          {
+            "id": "mara-event-unknown",
+            "title": "Quiet Corridor Agreement",
+            "date": { "month": 11, "day": 3 },
+            "description": ["An exact year was not recorded for this synthetic historical reference."],
+            "photographs": ["assets/scrapbook/photos/vex-original.webp"]
+          },
+          {
+            "id": "mara-event-present",
+            "title": "Present Courier Practice",
+            "date": { "month": 5 },
+            "description": ["The month-only record remains in authored position and does not imply a year or day."]
+          }
+        ]
+      }
+    },
     "competencies": { "status": "available", "value": [] }
   }
 }

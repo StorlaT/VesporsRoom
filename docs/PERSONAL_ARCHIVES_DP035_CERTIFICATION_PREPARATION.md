@@ -1,8 +1,9 @@
 # DP-03.5-CERT Consolidated Certification Preparation
 
-**Status:** Conditional checkpoint authorized for commit and deployment; experience acceptance remains pending.
+**Status:** Conditional checkpoint deployed; hosted regression and Pages verification succeeded. Experience acceptance remains pending.
 **Repository:** `StorlaT/VesporsRoom`
-**Branch/checkpoint:** `main` / `f6cf07373f3e5063ddac25507737551baf807247`
+**Preparation baseline:** `main` / `f6cf07373f3e5063ddac25507737551baf807247`
+**Deployed checkpoint:** `b6be7391cc25856131cccc419a2c9d0c92b322e5`
 
 ## 1. Executive summary
 
@@ -72,7 +73,7 @@ The authorized command `npm test` completed successfully:
 | Mobile WebKit | 29 | 75 |
 | **Total** | **400** | **224** |
 
-No hosted functional regression was rerun. This task did not authorize a commit, push or deployment.
+At preparation time, no hosted regression was rerun and no commit, push or deployment had occurred. The later owner-authorized checkpoint triggered the hosted workflows; final outcomes are recorded in section 19.
 
 ## 6. Regression-count and skip reconciliation
 
@@ -250,13 +251,13 @@ The following remain untouched and outside the proposed checkpoint:
 
 These are preserved for historical and review purposes; none are indiscriminately staged or deleted.
 
-## 17. Remaining verifications and limitations
+## 17. Remaining criteria and limitations
 
 1. Eight product-owner acceptance items remain pending as listed in section 11.
 2. The accepted populated-Dossier physical-device deferral is recorded; `DP035-AC-060` remains pending.
 3. The modified portrait is excluded. Its inclusion requires a separate explicit decision; otherwise retain the `HEAD` asset in the checkpoint.
 4. Restart the pre-existing review server on port 4176 before using the R1 gallery there; its old process still has the prior route implementation loaded.
-5. Hosted regression and Pages verification remain to be observed after the authorized push.
+5. The authorized hosted regression and Pages deployment succeeded. No deployment blocker remains; the eight product-owner experience criteria are not inferred from that success.
 
 ## 18. Checkpoint execution controls
 
@@ -267,4 +268,71 @@ For the authorized checkpoint:
 3. Confirm the staged file list matches section 15 and the refreshed manifest; do not use indiscriminate staging.
 4. Do not modify certified CI/CD infrastructure, weaken tests, retry workflows or alter the checkpoint scope.
 
-**Conditional checkpoint authorized; remaining product-owner experience acceptance remains pending.**
+**Conditional checkpoint deployed; remaining product-owner experience acceptance remains pending.**
+
+## 19. Post-deployment certification update — 2026-12-16
+
+### Checkpoint and repository
+
+- Commit `b6be7391cc25856131cccc419a2c9d0c92b322e5` is on `main`; local `HEAD`, `origin/main`, and GitHub `main` are aligned.
+- The commit contains exactly the 41 authorized paths in section 15. No portrait artwork, diagnostics, generated evidence or unrelated working-tree change was included.
+- The committed source manifest has 39 entries, zero mismatches against the checkpoint blobs, and fingerprint `5463a1fe65312552eb8204326b489ebed7cade84fb0272dabc1029aaaa644cc5`. This is the committed-source fingerprint; the local post-deployment edits to this report, the roadmap and implementation status are intentionally outside the pushed checkpoint.
+- No files are staged. The authorized post-deployment documentation changes remain local and uncommitted.
+
+### Hosted regression
+
+Automated regression run [49680588897](https://github.com/StorlaT/VesporsRoom/actions/runs/49680588897), attempt 1, tested the exact checkpoint SHA and completed successfully. Job `153028501764` succeeded; all workflow steps passed. The standard hosted suites reconcile to the local certified totals:
+
+| Suite | Passed | Configured skips | Failures |
+|---|---:|---:|---:|
+| Unit | 136 | 0 | 0 |
+| Functional | 356 | 208 | 0 |
+| Integration | 12 | 0 | 0 |
+| Accessibility | 30 | 6 | 0 |
+| Visual smoke | 2 | 10 | 0 |
+| **Playwright total** | **400** | **224** | **0** |
+
+Functional results by configured browser project:
+
+| Browser project | Passed | Configured skips |
+|---|---:|---:|
+| Desktop Chromium | 92 | 2 |
+| Microsoft Edge | 71 | 23 |
+| Desktop Firefox | 71 | 23 |
+| Desktop WebKit | 72 | 22 |
+| Mobile Chromium | 26 | 68 |
+| Mobile WebKit | 24 | 70 |
+| **Total** | **356** | **208** |
+
+All six browser projects ran. The integration suite passed in each project (two executions per project); no test failed or was retried. The 208 functional, six accessibility and ten visual-smoke skips are the configured project guards already reconciled in section 6. The candidate-generation spec remained excluded from standard regression; the visual step ran only `tests/visual/visual.spec.js`. The complete local baseline of 136 unit passes, 400 Playwright passes, 224 configured skips and zero failures is therefore reproduced by hosted CI. `CWN-KI-001` did not recur; its accepted open status is unchanged.
+
+Hosted artifacts are available:
+
+- `functional-playwright-artifacts`, ID `16945578701`, 484,001 bytes, SHA-256 `1ab48526bc037f1ee13a2d528c4ef95c57f439e01fa9c8792abe8c6c446529e9`, expires 2027-03-16.
+- `test-and-visual-artifacts`, ID `16947229724`, 196,880 bytes, SHA-256 `5acf582f05d9f2894009b9d06a209a80565523a911148ecba89d1ab6cdb20a41`, expires 2027-03-16.
+
+Both artifacts were available and their embedded Playwright reports were inspected. Candidate generation was not included in the run or its pass counts.
+
+### GitHub Pages deployment and live-source verification
+
+Deploy Pages run [49680588969](https://github.com/StorlaT/VesporsRoom/actions/runs/49680588969), attempt 1, completed successfully for the same commit. Deployment job `153028502144` succeeded. The Pages artifact was `github-pages-49680588969-1`, ID `16946695081`, 9,455,306 bytes, SHA-256 `2978bc953b56d3aa75050ff3fa4eacb42372cf7d382421b6d99940c3f9be89aa`, expires 2026-12-17. The Pages deployment identifier reported by the action is the checkpoint SHA `b6be7391cc25856131cccc419a2c9d0c92b322e5`.
+
+The deployed site, [https://storlat.github.io/VesporsRoom/](https://storlat.github.io/VesporsRoom/), returned HTTP 200 with the expected `Vespor's Room` title. Live bytes matched the committed checkpoint for all changed application resources:
+
+| Resource | Live and committed SHA-256 |
+|---|---|
+| `css/datapad.css` | `568451bcb739eba8b96dc440616a1db6c39a0d8ad5a4cd5a88979b5550f9b770` |
+| `js/datapad-app.js` | `ebbab684749f3682367757180aa6a62b8277f036d0b5c958907893c051671f8b` |
+| `js/personal-archives-validator.js` | `f5ecd6f31af493d4dd005560e42872833f62b871bb3af239c97ae889cdea0e24` |
+| `js/personal-dossier-renderer.js` | `739c7b221a87db56b65acbcd538039314682a016df430c37eb9dc386e761c670` |
+| `data/characters.json` | `a5cd02a9bd09ce2d730eaa758bd418ffd3b7de7f0803cba29dd4c09229fcc15d` |
+
+The production character index parses with zero records. Requests for the Mara fixture, development review server, certification documentation, review gallery, Mara/Vespor/Aura record paths and untracked Aura portrait returned 404. The production allowlist remains exactly `index.html assets css data js`; test fixtures, review tooling, diagnostics and documentation are not deployed. No synthetic record or character file was published.
+
+### Acceptance, remaining changes and disposition
+
+- The 129-criterion register remains 121 engineering passes and eight product-owner criteria pending: `DP035-AC-056` through `DP035-AC-060`, `DP035-R1-AC-024`, `DP035-R2-AC-031` and `DP035-R21-AC-014`. Hosted success does not pass visual or device criteria.
+- The product-owner-accepted physical-device deferral remains as recorded in section 12: deployed shell/empty directory review may proceed; populated-Dossier physical validation is deferred to DP-03.7, with consolidated experience validation in DP-03.9. `DP035-AC-060` remains pending.
+- `CWN-KI-001` remains Open — Accepted Non-Blocking Risk. `DP034-TD-001`, `VR-TD-002` and `VR-TD-003` remain closed. Adaptive fullscreen Datapad presentation remains deferred.
+- The modified Vespor portrait, untracked Aura artwork, DP-03.2/DP-03.3 diagnostics and snapshots, and `visual-candidates/dp033-character-directory/` remain excluded and preserved. The post-deployment changes to this report, `docs/ROADMAP.md` and `docs/PERSONAL_ARCHIVES_IMPLEMENTATION_STATUS.md` are also local and uncommitted; no additional commit, push or deployment was made.
+- Conditional checkpoint and deployment verification are complete with no engineering blocker. DP-03.6 has not begun; separate phase authorization remains required. Product-owner experience acceptance remains pending.

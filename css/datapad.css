@@ -1271,6 +1271,194 @@
   font: 700 0.72rem/1.45 ui-monospace, monospace;
 }
 
+.personal-history,
+.personal-history__biography,
+.personal-history__records,
+.personal-history__event-list,
+.personal-history__event {
+  min-width: 0;
+}
+
+.personal-history__biography h5,
+.personal-history__records h5 {
+  margin: 0 0 0.4rem;
+  color: var(--datapad-cyan-highlight);
+  font: 700 var(--dossier-summary-title-size)/1.35 ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.personal-history__biography p,
+.personal-history__event-description {
+  margin: 0.35rem 0 0;
+  color: var(--datapad-primary-text);
+  font: var(--dossier-summary-body-size)/1.55 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.personal-history__records {
+  margin-top: var(--datapad-space-3);
+  padding-top: var(--datapad-space-2);
+  border-top: 1px solid var(--datapad-panel-border);
+}
+
+.personal-history__event-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.personal-history__event {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgb(184 247 255 / 12%);
+}
+
+.personal-history__event:last-child {
+  border-bottom: 0;
+}
+
+.personal-history__event-date {
+  display: block;
+  color: var(--datapad-cyan-highlight);
+  font: 700 0.75rem/1.35 ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.personal-history__event-title {
+  margin: 0.25rem 0 0;
+  color: var(--datapad-primary-text);
+  font: 700 0.875rem/1.45 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.personal-history__event-media {
+  max-width: 160px;
+  margin: 0.65rem 0 0;
+}
+
+.personal-history__event-thumbnail {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 160px;
+  max-height: 120px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--datapad-cyan-highlight);
+  background: rgb(2 12 20 / 92%);
+  color: var(--datapad-primary-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+.personal-history__event-image {
+  display: block;
+  max-width: 160px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  background: rgb(2 12 20 / 92%);
+}
+
+.personal-history__event-thumbnail-indicator {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid var(--datapad-cyan-highlight);
+  background: rgb(2 7 13 / 92%);
+  color: var(--datapad-cyan-highlight);
+  font: 700 0.75rem/1 ui-monospace, monospace;
+}
+
+.personal-history__event-thumbnail:focus-visible {
+  outline: 3px solid var(--datapad-focus);
+  outline-offset: 3px;
+}
+
+.datapad-media-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.75rem;
+  background: #02070d;
+  overflow: hidden;
+}
+
+.datapad-media-viewer__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.datapad-media-viewer__image[hidden] {
+  display: none;
+}
+
+.datapad-media-viewer__status,
+.datapad-media-viewer__fallback {
+  position: absolute;
+  margin: 0;
+  color: var(--datapad-secondary-text);
+  font: 700 0.75rem/1.35 ui-monospace, monospace;
+}
+
+.datapad-media-viewer__close {
+  position: absolute;
+  z-index: 2;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--datapad-cyan-highlight);
+  background: rgb(2 7 13 / 96%);
+  color: var(--datapad-primary-text);
+  font: 700 1.25rem/1 ui-monospace, monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.datapad-media-viewer__close:focus-visible {
+  outline: 3px solid var(--datapad-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) and (orientation: portrait),
+(max-height: 599px) and (orientation: portrait) {
+  .personal-history__event-media,
+  .personal-history__event-thumbnail {
+    max-width: 120px;
+  }
+
+  .personal-history__event-thumbnail,
+  .personal-history__event-image {
+    max-height: 100px;
+  }
+}
+
+.personal-history__event-media-fallback,
+.personal-history__status {
+  margin: 0.35rem 0 0;
+  color: var(--datapad-secondary-text);
+  font: 700 0.72rem/1.45 ui-monospace, monospace;
+}
+
 @container (max-width: 24rem) {
   .personal-dossier__primary {
     grid-template-columns: minmax(0, 1fr);

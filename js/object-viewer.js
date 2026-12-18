@@ -29,6 +29,8 @@ export class ObjectViewer {
       event.preventDefault();
       if (this.scrapbook?.photoViewer) {
         this.scrapbook.closePhotoViewer();
+      } else if (this.datapad?.app?.isMediaViewerOpen()) {
+        this.datapad.app.closeMediaViewer();
       } else {
         this.close();
       }

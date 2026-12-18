@@ -455,3 +455,196 @@ test('DP035-R2 visual candidate: alternate synthetic character', async ({ page }
   await openDp035R1Candidate(page, { width: 390, height: 844 }, 'Ember Test');
   await page.screenshot({ path: `${output}/dp035-r2-vr-013-alternate-character.png`, fullPage: true });
 });
+
+async function openDp361Candidate(page, viewport) {
+  await page.setViewportSize(viewport);
+  await page.route('**/data/characters.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-directory.json',
+    contentType: 'application/json'
+  }));
+  await page.route('**/data/characters/mara-kestrel.json', (route) => route.fulfill({
+    path: 'tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json',
+    contentType: 'application/json'
+  }));
+  await page.goto('/');
+  const journeyLite = await page.evaluate(() => window.innerWidth < 1024 || window.innerHeight < 600);
+  if (journeyLite) {
+    await page.locator('.mobile-header__menu-toggle').click();
+    await page.locator('#mobile-navigation').getByRole('button', { name: 'Datapad' }).click();
+  } else {
+    await page.locator('[data-hotspot-id="datapad"]').click();
+  }
+  await page.locator('.datapad__control').click();
+  await page.getByRole('button', { name: 'Personal Archives' }).click();
+  await page.getByRole('button', { name: 'Mara Kestrel' }).click();
+  await page.locator('[data-section-control]').first().waitFor({ state: 'attached' });
+  if (viewport.width <= 1023 && viewport.height >= 600) {
+    await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  } else {
+    await page.getByRole('button', { name: 'Personal History' }).click();
+  }
+  await page.locator('.personal-history').waitFor({ state: 'visible' });
+  await page.locator('.personal-archives__section-content').evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    document.querySelector('.skip-link')?.blur();
+  });
+}
+
+test('DP0361 visual candidate: desktop populated Personal History', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1920, height: 1080 });
+  await page.screenshot({ path: `${output}/dp0361-vr-001-desktop-populated.png`, fullPage: true });
+});
+
+test('DP0361 visual candidate: mobile portrait populated Personal History', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 390, height: 844 });
+  await page.screenshot({ path: `${output}/dp0361-vr-002-mobile-portrait.png`, fullPage: true });
+});
+
+test('DP0361 visual candidate: mobile landscape functional compatibility', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 844, height: 390 });
+  await page.screenshot({ path: `${output}/dp0361-vr-003-mobile-landscape.png`, fullPage: true });
+});
+
+test('DP0361 visual candidate: multiple historical records', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__records').screenshot({ path: `${output}/dp0361-vr-004-multiple-records.png` });
+});
+
+test('DP0361 visual candidate: long narrative content', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__biography').screenshot({ path: `${output}/dp0361-vr-005-long-narrative.png` });
+});
+
+test('DP0361 visual candidate: partial and unknown dates', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__records').screenshot({ path: `${output}/dp0361-vr-006-partial-unknown-dates.png` });
+});
+
+test('DP0361 visual candidate: inline event photography', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__event-media').first().screenshot({ path: `${output}/dp0361-vr-007-inline-photography.png` });
+});
+
+test('DP0361 visual candidate: missing or broken media', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.route('**/assets/scrapbook/photos/meet-and-greet-original.webp', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.reload();
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__event-media-fallback').first().waitFor({ state: 'visible' });
+  await page.locator('.personal-history__records').screenshot({ path: `${output}/dp0361-vr-008-broken-media.png` });
+});
+
+test('DP0361 visual candidate: incomplete information', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history').evaluate((element) => {
+    const status = document.createElement('p');
+    status.className = 'personal-history__status';
+    status.textContent = 'DATA INCOMPLETE';
+    element.append(status);
+  });
+  await page.locator('.personal-history').screenshot({ path: `${output}/dp0361-vr-009-incomplete-information.png` });
+});
+
+test('DP0361 visual candidate: 200 percent text scaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.screenshot({ path: `${output}/dp0361-vr-010-text-scale-200.png`, fullPage: true });
+});
+
+test('DP0361-R1 visual candidate: desktop historical record thumbnails', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__event').first().scrollIntoViewIfNeeded();
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-001-desktop-thumbnails.png` });
+});
+
+test('DP0361-R1 visual candidate: desktop enlarged photograph', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.locator('.datapad-media-viewer').waitFor({ state: 'visible' });
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-002-desktop-enlarged.png` });
+});
+
+test('DP0361-R1 visual candidate: mobile portrait thumbnails', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 390, height: 844 });
+  await page.locator('.personal-history__event').first().scrollIntoViewIfNeeded();
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-003-mobile-thumbnails.png` });
+});
+
+test('DP0361-R1 visual candidate: mobile portrait enlarged photograph', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 390, height: 844 });
+  await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.locator('.datapad-media-viewer').waitFor({ state: 'visible' });
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-004-mobile-enlarged.png` });
+});
+
+test('DP0361-R1 visual candidate: mobile landscape enlarged photograph', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 844, height: 390 });
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.locator('.datapad-media-viewer').waitFor({ state: 'visible' });
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-005-mobile-landscape-enlarged.png` });
+});
+
+test('DP0361-R1 visual candidate: landscape photograph containment', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.locator('.datapad-media-viewer__image').waitFor({ state: 'visible' });
+  await page.locator('.datapad-media-viewer').screenshot({ path: `${output}/dp0361-r1-vr-006-landscape-containment.png` });
+});
+
+test('DP0361-R1 visual candidate: portrait photograph containment', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 390, height: 844 });
+  await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.locator('.datapad-media-viewer__image').waitFor({ state: 'visible' });
+  await page.locator('.datapad-media-viewer').screenshot({ path: `${output}/dp0361-r1-vr-007-portrait-containment.png` });
+});
+
+test('DP0361-R1 visual candidate: broken media fallback', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.route('**/assets/scrapbook/photos/meet-and-greet-original.webp', (route) => route.fulfill({ status: 404, body: '' }));
+  await page.reload();
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__event').first().scrollIntoViewIfNeeded();
+  await page.locator('.personal-history__event-media-fallback').first().waitFor({ state: 'visible' });
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-008-broken-media.png` });
+});
+
+test('DP0361-R1 visual candidate: restored historical record after close', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Chromium', 'Candidate uses Desktop Chromium');
+  await openDp361Candidate(page, { width: 1366, height: 768 });
+  await page.locator('.personal-history__event').first().scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.getByRole('button', { name: 'Close enlarged photograph' }).click();
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-009-restored-record.png` });
+});
+
+test('DP0361-R1 visual candidate: 200 percent viewer scaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Mobile Chromium', 'Candidate uses Mobile Chromium');
+  await openDp361Candidate(page, { width: 390, height: 844 });
+  await page.getByRole('combobox', { name: 'Personal File section' }).selectOption('personal-history');
+  await page.getByRole('button', { name: 'Enlarge photograph: Arrival in the Meridian Ward' }).click();
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.locator('.datapad').screenshot({ path: `${output}/dp0361-r1-vr-010-viewer-text-scale-200.png` });
+});

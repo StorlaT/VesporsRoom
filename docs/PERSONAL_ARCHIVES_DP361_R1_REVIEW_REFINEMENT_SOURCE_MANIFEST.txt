@@ -1,0 +1,9 @@
+# DP-03.6.1-R1 Review Evidence Refinement source manifest
+# SHA-256 of affected review, fixture and documentation source bytes
+0a692cd65eed823c8cf4c5d210504ac6bb92d625be260166c385701bd0e6c1d5  tests/fixtures/personal-archives/dp035-r1-mara-kestrel.json
+e97eae46068976c80c6ff25a662511dc3b01b6b1498e6dd0889169305ebe24b7  tests/visual/candidates.spec.js
+ecd053a27fb8a1fd1e251d550edf9eeafd751c3528cfe62a1a05a7d2d3126d9c  ci-artifacts/serve-dp361-review.cjs
+568f73e4840c552462ab9b9592f649f1d5acd3a6af6b90310a2e9b5f1d12a8a2  docs/PERSONAL_ARCHIVES_DP361_R1_ACCEPTANCE.md
+854a76e5deaff5db086e0259078461dfa13efa80733738503f861b494b227c5b  docs/PERSONAL_ARCHIVES_DP361_R1_IMPLEMENTATION_REPORT.md
+3c77096f208b0484e7cbcf14181db199899a6ad2d2e4b5a79dee099e2ecb13c1  docs/ROADMAP.md
+f9f5f39b08f114674523e1967249dcf6900bad5e354cda854d9d90bad7942fcb  docs/PERSONAL_ARCHIVES_IMPLEMENTATION_STATUS.md

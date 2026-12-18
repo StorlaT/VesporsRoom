@@ -82,6 +82,20 @@ function validateTextValue(value, path, errors, characterId) {
   validateRequiredText(value, path, errors, characterId);
 }
 
+function validateOptionalText(value, path, errors, characterId) {
+  if (value !== undefined) validateRequiredText(value, path, errors, characterId);
+}
+
+function validateOptionalStringArray(value, path, errors, characterId) {
+  if (value !== undefined) validateStringArray(value, path, errors, characterId);
+}
+
+function validateTechnicalSpecifications(value, path, errors, characterId) {
+  if (value !== undefined && (!isObject(value) || Array.isArray(value))) {
+    error(errors, 'PA_TYPE_OBJECT', path, 'Technical specifications must be a JSON object.', characterId);
+  }
+}
+
 function validateStringArray(value, path, errors, characterId) {
   if (!Array.isArray(value) || value.some((item) => typeof item !== 'string' || item.trim() === '')) {
     error(errors, 'PA_INVALID_STRING_ARRAY', path, 'Value must be an array of non-whitespace strings.', characterId);
@@ -105,16 +119,35 @@ function validateDate(value, path, errors, characterId) {
     error(errors, 'PA_INVALID_DATE', path, 'Date must be a partial-date object.', characterId);
     return;
   }
-  if (!Number.isInteger(value.year) || value.year < 1 || value.year > 9999) {
+  const hasYear = Object.prototype.hasOwnProperty.call(value, 'year');
+  const hasMonth = Object.prototype.hasOwnProperty.call(value, 'month');
+  const hasDay = Object.prototype.hasOwnProperty.call(value, 'day');
+
+  if (!hasYear && !hasMonth && !hasDay) {
+    error(errors, 'PA_INVALID_DATE', path, 'Partial date must contain at least one component.', characterId);
+  }
+  if (hasYear && (!Number.isInteger(value.year) || value.year < 1 || value.year > 9999)) {
     error(errors, 'PA_INVALID_DATE_YEAR', `${path}.year`, 'Partial date year must be an integer from 1 through 9999.', characterId);
   }
-  if (value.month !== undefined && (!Number.isInteger(value.month) || value.month < 1 || value.month > 12)) {
+  if (hasMonth && (!Number.isInteger(value.month) || value.month < 1 || value.month > 12)) {
     error(errors, 'PA_INVALID_DATE_MONTH', `${path}.month`, 'Partial date month must be an integer from 1 through 12.', characterId);
   }
-  if (value.day !== undefined) {
-    const days = value.month ? new Date(Date.UTC(value.year || 2000, value.month, 0)).getUTCDate() : 31;
-    if (!Number.isInteger(value.day) || value.day < 1 || value.day > days) {
-      error(errors, 'PA_INVALID_DATE_DAY', `${path}.day`, 'Partial date day is invalid for the supplied month/year.', characterId);
+  if (hasDay && (!Number.isInteger(value.day) || value.day < 1 || value.day > 31)) {
+    error(errors, 'PA_INVALID_DATE_DAY', `${path}.day`, 'Partial date day must be an integer from 1 through 31.', characterId);
+  }
+
+  if (hasDay && !hasMonth) {
+    error(errors, 'PA_UNSUPPORTED_DATE_COMBINATION', path, 'Day-only and year-and-day partial dates are not supported.', characterId);
+  }
+
+  if (hasMonth && hasDay) {
+    const semanticYear = hasYear ? value.year : 2000;
+    if (Number.isInteger(value.month) && value.month >= 1 && value.month <= 12 &&
+        Number.isInteger(semanticYear) && semanticYear >= 1 && semanticYear <= 9999) {
+      const days = new Date(Date.UTC(semanticYear, value.month, 0)).getUTCDate();
+      if (Number.isInteger(value.day) && value.day > days) {
+        error(errors, 'PA_INVALID_DATE_DAY', `${path}.day`, 'Partial date day is invalid for the supplied month/year.', characterId);
+      }
     }
   }
 }
@@ -146,6 +179,11 @@ function validatePhotographs(value, path, errors, characterId) {
     validateAssetReference(photo.photograph, `${photoPath}.photograph`, errors, characterId);
     if (photo.thumbnail !== undefined) validateAssetReference(photo.thumbnail, `${photoPath}.thumbnail`, errors, characterId);
     validateRequiredText(photo.alt, `${photoPath}.alt`, errors, characterId);
+    validateOptionalText(photo.caption, `${photoPath}.caption`, errors, characterId);
+    validateOptionalText(photo.location, `${photoPath}.location`, errors, characterId);
+    validateOptionalText(photo.description, `${photoPath}.description`, errors, characterId);
+    if (photo.date !== undefined) validateDate(photo.date, `${photoPath}.date`, errors, characterId);
+    validateOptionalText(photo.scrapbookReference, `${photoPath}.scrapbookReference`, errors, characterId);
   });
 }
 
@@ -159,6 +197,9 @@ function validateConnections(value, path, errors, characterId) {
     validateRequiredText(connection.name, `${connectionPath}.name`, errors, characterId);
     validateRequiredText(connection.relationship, `${connectionPath}.relationship`, errors, characterId);
     validateRequiredText(connection.description, `${connectionPath}.description`, errors, characterId);
+    validateOptionalText(connection.organization, `${connectionPath}.organization`, errors, characterId);
+    if (connection.identityMark !== undefined) validateAssetReference(connection.identityMark, `${connectionPath}.identityMark`, errors, characterId);
+    if (connection.portrait !== undefined) validateAssetReference(connection.portrait, `${connectionPath}.portrait`, errors, characterId);
     if (connection.personalFileReference !== undefined) validateIdentifier(connection.personalFileReference, `${connectionPath}.personalFileReference`, errors, characterId);
   });
 }
@@ -175,20 +216,42 @@ function validateStructuredRecords(value, path, errors, characterId, sectionId) 
     if (sectionId === 'competencies') {
       validateRequiredText(record.category, `${recordPath}.category`, errors, characterId);
       validateRequiredText(record.description, `${recordPath}.description`, errors, characterId);
+      validateOptionalStringArray(record.specializations, `${recordPath}.specializations`, errors, characterId);
+      validateOptionalText(record.proficiency, `${recordPath}.proficiency`, errors, characterId);
+      if (record.rating !== undefined && !isObject(record.rating)) {
+        error(errors, 'PA_TYPE_OBJECT', `${recordPath}.rating`, 'Competency rating must be a JSON object.', characterId);
+      }
       if (record.icon !== undefined) validateAssetReference(record.icon, `${recordPath}.icon`, errors, characterId);
+    } else if (sectionId === 'augmentations') {
+      validateRequiredText(record.category, `${recordPath}.category`, errors, characterId);
+      validateRequiredText(record.description, `${recordPath}.description`, errors, characterId);
+      validateOptionalText(record.bodyLocation, `${recordPath}.bodyLocation`, errors, characterId);
+      validateOptionalStringArray(record.capabilities, `${recordPath}.capabilities`, errors, characterId);
+      validateOptionalText(record.manufacturer, `${recordPath}.manufacturer`, errors, characterId);
+      validateOptionalText(record.model, `${recordPath}.model`, errors, characterId);
+      validateOptionalText(record.condition, `${recordPath}.condition`, errors, characterId);
+      if (record.photograph !== undefined) validateAssetReference(record.photograph, `${recordPath}.photograph`, errors, characterId);
+      validateTechnicalSpecifications(record.technicalSpecifications, `${recordPath}.technicalSpecifications`, errors, characterId);
     } else {
       validateRequiredText(record.category, `${recordPath}.category`, errors, characterId);
       validateRequiredText(record.description, `${recordPath}.description`, errors, characterId);
+      validateOptionalText(record.manufacturer, `${recordPath}.manufacturer`, errors, characterId);
+      validateOptionalText(record.model, `${recordPath}.model`, errors, characterId);
+      validateOptionalText(record.condition, `${recordPath}.condition`, errors, characterId);
       if (record.photograph !== undefined) validateAssetReference(record.photograph, `${recordPath}.photograph`, errors, characterId);
       if (record.quantity !== undefined && (!Number.isInteger(record.quantity) || record.quantity < 0)) {
         error(errors, 'PA_INVALID_QUANTITY', `${recordPath}.quantity`, 'Quantity must be a non-negative integer.', characterId);
       }
+      validateTechnicalSpecifications(record.technicalSpecifications, `${recordPath}.technicalSpecifications`, errors, characterId);
     }
   });
 }
 
 function validatePersonalHistory(value, path, errors, characterId) {
   if (!isObject(value)) return error(errors, 'PA_TYPE_OBJECT', path, 'Personal History must be a JSON object.', characterId);
+  if (Object.prototype.hasOwnProperty.call(value, 'status')) {
+    error(errors, 'PA_LEGACY_PERSONAL_HISTORY', path, 'Legacy top-level Personal History status collections are not supported.', characterId);
+  }
   for (const key of ['narrative', 'events']) {
     if (value[key] !== undefined) {
       validateStatusEnvelope(value[key], `${path}.${key}`, errors, characterId, key === 'narrative'
@@ -224,6 +287,9 @@ function validatePersonalNotes(value, path, errors, characterId) {
     if (!Array.isArray(note.narrative) || note.narrative.length === 0 || note.narrative.some((paragraph) => typeof paragraph !== 'string' || paragraph.trim() === '')) {
       error(errors, 'PA_INVALID_NARRATIVE', `${notePath}.narrative`, 'Personal Note narrative must be an array of non-whitespace paragraphs.', characterId);
     }
+    validateOptionalText(note.title, `${notePath}.title`, errors, characterId);
+    validateOptionalText(note.author, `${notePath}.author`, errors, characterId);
+    validateOptionalText(note.category, `${notePath}.category`, errors, characterId);
     if (note.date !== undefined) validateDate(note.date, `${notePath}.date`, errors, characterId);
   });
 }
